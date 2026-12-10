@@ -62,9 +62,6 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
     return () => { cancelAnimationFrame(animId); clearTimeout(celebration); };
   }, [result]);
 
-  const circumference = 283;
-  const offset = circumference - (animatedScore / 100) * circumference;
-
   const analysis = useMemo(() => result.p1Secret && result.p2Secret ? analyzePair(result.p1Secret, result.p2Secret, relType) : null, [result, relType]);
   const breakdown = analysis?.components || [];
   const p1 = result.p1Secret || {};
@@ -102,7 +99,12 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
         {result.readingInfo?.fallback && result.readingInfo.failureMessage && <div className="tomo-reading-origin" role="status"><p>{result.readingInfo.failureMessage}{result.readingInfo.reference && <> Support reference: {result.readingInfo.reference}.</>}</p></div>}
         <div className="tomo-match-summary">
           <div className="tomo-score-ring" role="img" aria-label={String(result.chemistry_score) + ' out of 100 compatibility points'}>
-            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--tomo-line)" strokeWidth="5" /><circle cx="50" cy="50" r="45" fill="none" stroke="var(--tomo-accent)" strokeWidth="5" strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" /></svg>
+            <svg className="tomo-score-dial" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <circle className="score-ticks" cx="50" cy="50" r="45" pathLength="40" strokeDasharray=".18 .82" strokeWidth="2.2" transform="rotate(-90 50 50)" />
+              <circle className="score-track" cx="50" cy="50" r="39" strokeWidth="3" />
+              {animatedScore > 0 && <circle className="score-value" cx="50" cy="50" r="39" pathLength="100" strokeWidth="3" strokeDasharray="100" strokeDashoffset={100 - animatedScore} strokeLinecap="round" transform="rotate(-90 50 50)" />}
+              <path d="M50 23q.5 3.5 4 4-3.5.5-4 4-.5-3.5-4-4 3.5-.5 4-4Z" fill="#ffcb83" />
+            </svg>
             <div><strong>{animatedScore}<small>/100</small></strong><span lang="my">လိုက်ဖက်မှု ရမှတ်</span></div>
           </div>
           <div className="tomo-match-story"><p className="tomo-section-kicker" lang="my">{resonanceTier.levelMm}</p><h3 lang="my">{result.relationship_title}</h3><p>A little insight into your shared rhythm, your differences, and the ways you can grow together.</p><button type="button" onClick={() => jumpToPage('page-readings')} className="tomo-text-button">Read your profiles <span aria-hidden="true">↓</span></button></div>

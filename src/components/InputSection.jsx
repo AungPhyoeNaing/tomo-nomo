@@ -2,6 +2,7 @@ import React from 'react';
 import { localTodayISO, isValidBirthDate } from '../utils/reading';
 import SpellCardFrame from './SpellCardFrame';
 import PlayerAvatar from './PlayerAvatar';
+import ArcadeGlyph from './ArcadeGlyph';
 
 function PersonFields({ number, name, setName, dob, setDob, loading }) {
   return (
@@ -30,13 +31,13 @@ function InputSection({ p1Name, setP1Name, p1Dob, setP1Dob, p2Name, setP2Name, p
         </div>
         <div className="tomo-personalise">
           <fieldset disabled={loading}><legend>Choose your duo type</legend><div className="tomo-choice-group">
-            {[['Friends', '✳', 'Friends', 'Your favourite teammate.'], ['Couple', '♡', 'Couple', 'A little love, a little magic.']].map(([value, icon, label, detail]) => (
-              <button type="button" key={value} data-connection={value.toLowerCase()} aria-pressed={relType === value} onClick={() => setRelType(value)} className={`tomo-choice ${relType === value ? 'is-selected' : ''}`}><span className="tomo-choice-icon" aria-hidden="true">{icon}</span><span>{label}<small>{detail}</small></span><span className="tomo-choice-check" aria-hidden="true">{relType === value ? '✓' : ''}</span></button>
+            {[['Friends', 'friends', 'Your favourite teammate.'], ['Couple', 'heart', 'A little love, a little magic.']].map(([value, icon, detail]) => (
+              <button type="button" key={value} data-connection={value.toLowerCase()} aria-pressed={relType === value} onClick={() => setRelType(value)} className={`tomo-choice ${relType === value ? 'is-selected' : ''}`}><span className="tomo-choice-icon"><ArcadeGlyph name={icon} /></span><span>{value}<small>{detail}</small></span><span className="tomo-choice-check" aria-hidden="true">{relType === value ? '✓' : ''}</span></button>
             ))}
           </div></fieldset>
           <fieldset disabled={loading}><legend>Choose your story’s vibe</legend><div className="tomo-tone-group">
-            {[['Sweet', '✿', 'Warm & caring'], ['Playful', '☺', 'A little teasing'], ['Mystic', '☾', 'Thoughtful & poetic']].map(([value, icon, detail]) => (
-              <button type="button" key={value} data-vibe={value.toLowerCase()} aria-pressed={mood === value} onClick={() => setMood(value)} className={`tomo-tone ${mood === value ? 'is-selected' : ''}`}><span aria-hidden="true">{icon}</span>{value}<small>{detail}</small></button>
+            {[['Sweet', 'flower', 'Warm & caring'], ['Playful', 'smile', 'A little teasing'], ['Mystic', 'moon', 'Thoughtful & poetic']].map(([value, icon, detail]) => (
+              <button type="button" key={value} data-vibe={value.toLowerCase()} aria-pressed={mood === value} onClick={() => setMood(value)} className={`tomo-tone ${mood === value ? 'is-selected' : ''}`}><span><ArcadeGlyph name={icon} /></span>{value}<small>{detail}</small></button>
             ))}
           </div></fieldset>
         </div>

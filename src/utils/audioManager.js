@@ -1,6 +1,34 @@
 // Extended Multi-Section Procedural Music Engine for Tomo & Nomo
 // Features 128-step multi-movement compositions with verses, choruses, bridges, drum fills, and generative passing tones.
 
+const arcadeEffects = {
+  boop: { wave: 'sine', notes: [
+    { pitch: 390, glide: 630, at: 0, duration: .11, level: .22 },
+    { pitch: 930, at: .055, duration: .09, level: .085 },
+  ] },
+  Sweet: { wave: 'sine', notes: [
+    { pitch: 659, at: 0, duration: .14, level: .18 },
+    { pitch: 988, at: .068, duration: .17, level: .13 },
+  ] },
+  Playful: { wave: 'triangle', notes: [
+    { pitch: 523, at: 0, duration: .08, level: .16 },
+    { pitch: 659, at: .055, duration: .09, level: .15 },
+    { pitch: 880, at: .105, duration: .12, level: .12 },
+  ] },
+  Mystic: { wave: 'sine', notes: [
+    { pitch: 1047, at: 0, duration: .15, level: .14 },
+    { pitch: 784, at: .07, duration: .18, level: .15 },
+    { pitch: 587, at: .14, duration: .22, level: .12 },
+  ] },
+  score: { wave: 'triangle', notes: [
+    { pitch: 523, at: 0, duration: .15, level: .17 },
+    { pitch: 659, at: .085, duration: .15, level: .16 },
+    { pitch: 784, at: .17, duration: .16, level: .15 },
+    { pitch: 1047, at: .265, duration: .32, level: .17 },
+    { pitch: 659, at: .265, duration: .3, level: .085 },
+  ] },
+};
+
 export class AudioManager {
   constructor() {
     this.ctx = null;
@@ -44,13 +72,47 @@ export class AudioManager {
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime);
         this.masterGain.connect(this.ctx.destination);
-        this.generateNoiseBuffer();
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       await this.ctx.resume();
     }
     return this.ctx?.state === 'running';
+  }
+
+  async primeEffects() {
+    try {
+      return await this.initContext();
+    } catch {
+      return false;
+    }
+  }
+
+  async playEffect(name) {
+    if (!Object.hasOwn(arcadeEffects, name) || this.isMuted || this.volume === 0) return false;
+    // Score reveals run after the gesture, so only use an already unlocked context.
+    const running = name === 'score' ? this.ctx?.state === 'running' : await this.primeEffects();
+    if (!running || this.isMuted || this.volume === 0) return false;
+
+    const { wave, notes } = arcadeEffects[name];
+    const start = this.ctx.currentTime;
+    for (const { pitch, glide, at, duration, level } of notes) {
+      const tone = this.ctx.createOscillator();
+      const envelope = this.ctx.createGain();
+      const time = start + at;
+      tone.type = wave;
+      tone.frequency.setValueAtTime(pitch, time);
+      if (glide) tone.frequency.exponentialRampToValueAtTime(glide, time + duration * .55);
+      envelope.gain.setValueAtTime(.0001, time);
+      envelope.gain.linearRampToValueAtTime(level, time + .008);
+      envelope.gain.exponentialRampToValueAtTime(.0001, time + duration);
+      tone.connect(envelope);
+      envelope.connect(this.masterGain);
+      tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
+      tone.start(time);
+      tone.stop(time + duration);
+    }
+    return true;
   }
 
   generateNoiseBuffer() {
@@ -213,6 +275,7 @@ export class AudioManager {
   startProcedural(trackName) {
     if (!this.ctx || !this.masterGain) return;
     this.stopProcedural();
+    if (!this.noiseBuffer) this.generateNoiseBuffer();
 
     if (trackName === 'nomo') {
       this.startNomoExtendedProcedural();

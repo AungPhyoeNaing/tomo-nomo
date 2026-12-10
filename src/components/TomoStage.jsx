@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ArcadeGlyph from './ArcadeGlyph';
+import { audioManager } from '../utils/audioManager';
 
 function NomoIllustration() {
   return (
@@ -94,7 +95,7 @@ export default function TomoStage({ isTomo, boops, onBoop }) {
       <StageSky />
       <div key={character} className="tomo-stage-scan" aria-hidden="true" />
       <div className="tomo-stage-ticket"><ArcadeGlyph name={isTomo ? 'heart' : 'bolt'} />{isTomo ? 'A little cosmic chemistry' : 'Bestie knowledge: put to the test'}</div>
-      <button type="button" className="tomo-stage-boop" onClick={onBoop} aria-label={`Say hello to ${isTomo ? 'Tomo' : 'Nomo'}`}>
+      <button type="button" className="tomo-stage-boop" onClick={() => { void audioManager.playEffect('boop'); onBoop(); }} aria-label={`Say hello to ${isTomo ? 'Tomo' : 'Nomo'}`}>
         <span className="tomo-stage-halo" aria-hidden="true" />
         <StageMascot key={character} character={character} />
         {boops > 0 && <span key={boops} className="tomo-boop-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>}

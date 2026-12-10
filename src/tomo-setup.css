@@ -1,47 +1,68 @@
 .tomo-people {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 16px;
+  --ticket-ink: #342432;
+  --ticket-edge: #bb947f;
+  overflow: hidden;
+  border: 1px solid #ffce9e;
+  border-radius: 19px;
+  background: #fff0da;
+  color: var(--ticket-ink);
+  box-shadow: 0 5px 0 #9b665d, 0 9px 0 #160e18;
 }
 
 .tomo-player-card {
-  --player-accent: #ffba87;
-  --player-edge: #935f59;
-  --player-banner: #633439;
+  --player-accent: #783e31;
+  --player-badge: #f7d1b4;
+  display: grid;
+  grid-template-columns: minmax(150px, .72fr) minmax(0, 2fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
   min-width: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--player-edge);
-  border-radius: 17px;
-  background: #241d29;
-  box-shadow: 0 4px 0 #120d16;
+  padding: 22px clamp(16px, 3vw, 32px);
+  border: 0;
 }
 
-.tomo-player-card[data-player="2"] {
-  --player-accent: #ddd0ff;
-  --player-edge: #796294;
-  --player-banner: #4a3765;
+.tomo-player-card + .tomo-player-card {
+  --player-accent: #654780;
+  --player-badge: #e6cef2;
+  position: relative;
+  border-top: 1px dashed var(--ticket-edge);
+  background: #fae7db;
 }
 
-.tomo-player-banner {
+.tomo-player-card + .tomo-player-card::before,
+.tomo-player-card + .tomo-player-card::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--ticket-edge);
+  border-radius: 50%;
+  background: var(--tomo-paper);
+}
+.tomo-player-card + .tomo-player-card::before { left: -7px; }
+.tomo-player-card + .tomo-player-card::after { right: -7px; }
+
+.tomo-player-identity {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 15px 17px;
-  background:
-    repeating-radial-gradient(ellipse at 100% 85%, transparent 0 17px, #ffffff23 18px, transparent 19px 26px) right center / 105px 100% no-repeat,
-    linear-gradient(104deg, var(--player-banner), #2c2437);
-  border-bottom: 1px solid var(--player-edge);
+  gap: 12px;
+  min-width: 0;
 }
 
-.tomo-player-banner strong {
+.tomo-player-identity .player-avatar {
+  padding: 3px;
+  border-radius: 15px;
+  background: var(--player-badge);
+  filter: none;
+}
+
+.tomo-player-identity strong {
   display: block;
-  color: var(--tomo-ink);
   font: 500 23px/1 'Fredoka', sans-serif;
 }
 
-.tomo-player-banner small {
+.tomo-player-identity small {
   display: block;
   margin-top: 5px;
   color: var(--player-accent);
@@ -51,16 +72,16 @@
 
 .tomo-player-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  padding: 15px 17px 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(132px, .8fr);
+  gap: 12px;
 }
+
+.tomo-player-field { display: grid; gap: 5px; min-width: 0; }
 
 .tomo-player-fields label {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--tomo-ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -77,19 +98,20 @@
   font-weight: 500;
 }
 
-.tomo-player-fields input + label { margin-top: 5px; }
-
 .tomo-player-fields input {
+  color-scheme: light;
   width: 100%;
   min-width: 0;
   min-height: 48px;
-  color: var(--tomo-ink);
-  background: #17131f;
-  border: 1px solid var(--player-edge);
-  border-radius: 8px;
+  color: var(--ticket-ink);
+  background: #fffaf0;
+  border: 1px solid #ad847d;
+  border-radius: 10px;
   padding: 10px 12px;
   font-size: 16px;
 }
+
+.tomo-player-fields input::placeholder { color: #725761; }
 
 .tomo-experience .tomo-player-fields input:focus-visible {
   outline: 2px solid var(--player-accent);
@@ -168,10 +190,15 @@
 .tomo-vibe-check .arcade-glyph { width: 13px; height: 13px; }
 
 @media (max-width: 700px) {
-  .tomo-people { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .tomo-player-banner { padding: 11px 13px; }
-  .tomo-player-banner .player-avatar { width: 46px; height: 46px; }
-  .tomo-player-fields { padding-inline: 13px; }
+  .tomo-player-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 15px; }
+  .tomo-player-identity .player-avatar { width: 43px; height: 43px; }
+  .tomo-player-identity strong { font-size: 20px; }
+  .tomo-player-fields { grid-template-columns: minmax(0, 1fr) minmax(145px, .95fr); }
+  .tomo-player-fields input { padding-inline: 8px; }
+}
+
+@media (max-width: 380px) {
+  .tomo-player-fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 
 @media (max-width: 380px) {

@@ -96,3 +96,38 @@ test('an unavailable file and suspended synth do not report music as playing', a
   assert.equal(manager.autoplayBlocked, true);
   assert.equal(manager.stepIntervalId, null);
 });
+
+test('arcade cues use the shared output and respect mute and zero volume with music paused', async t => {
+  setup(t, { tomo_audio_enabled: 'false' });
+  const manager = new AudioManager();
+  const starts = [];
+  const signal = { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} };
+  manager.masterGain = { gain: signal };
+  manager.ctx = {
+    state: 'running',
+    currentTime: 10,
+    createOscillator: () => ({ frequency: signal, connect() {}, start: time => starts.push(time), stop() {} }),
+    createGain: () => ({ gain: signal, connect: bus => assert.equal(bus, manager.masterGain) }),
+  };
+
+  assert.equal(await manager.playEffect('boop'), true);
+  assert.equal(await manager.playEffect('Mystic'), true);
+  assert.equal(await manager.playEffect('score'), true);
+  assert.equal(starts.length, 10);
+  assert.ok(starts.some(time => time > 10));
+  assert.equal(manager.isPlaying, false);
+  manager.toggleMute();
+  assert.equal(await manager.playEffect('boop'), false);
+  manager.toggleMute();
+  manager.setVolume(0);
+  assert.equal(await manager.playEffect('score'), false);
+  assert.equal(starts.length, 10);
+});
+
+test('a delayed score reveal never tries to unlock a suspended audio context', async t => {
+  setup(t);
+  const manager = new AudioManager();
+  manager.ctx = { state: 'suspended' };
+  manager.initContext = () => assert.fail('A reveal must not attempt to resume audio');
+  assert.equal(await manager.playEffect('score'), false);
+});

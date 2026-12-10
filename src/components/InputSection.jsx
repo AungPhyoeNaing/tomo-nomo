@@ -3,21 +3,26 @@ import { localTodayISO, isValidBirthDate } from '../utils/reading';
 import PlayerAvatar from './PlayerAvatar';
 import ArcadeGlyph from './ArcadeGlyph';
 import VibeSticker from './VibeSticker';
+import { audioManager } from '../utils/audioManager';
 
 function PersonFields({ number, name, setName, dob, setDob, loading }) {
   const title = number === 1 ? 'Player one' : 'Player two';
   return (
-    <fieldset className="tomo-player-card" data-player={number} disabled={loading}>
+    <fieldset className="tomo-player-card" disabled={loading}>
       <legend className="sr-only">{title}</legend>
-      <div className="tomo-player-banner" aria-hidden="true">
+      <div className="tomo-player-identity" aria-hidden="true">
         <PlayerAvatar number={number} />
         <div><strong>{title}</strong><small>{number === 1 ? 'Your details' : 'Their details'}</small></div>
       </div>
       <div className="tomo-player-fields">
-        <label htmlFor={`person-${number}-name`}><ArcadeGlyph name="person" />Name <span lang="my">အမည်</span></label>
-        <input id={`person-${number}-name`} name={`person${number}Name`} autoComplete="off" maxLength={80} required value={name} onChange={event => setName(event.target.value)} placeholder={number === 1 ? 'Your name' : 'Their name'} />
-        <label htmlFor={`person-${number}-dob`}><ArcadeGlyph name="calendar" />Birthday <span lang="my">မွေးနေ့</span></label>
-        <input id={`person-${number}-dob`} name={`person${number}Birthday`} type="date" min="0100-01-01" max={localTodayISO()} required value={dob} onChange={event => setDob(event.target.value)} />
+        <div className="tomo-player-field">
+          <label htmlFor={`person-${number}-name`}><ArcadeGlyph name="person" />Name <span lang="my">အမည်</span></label>
+          <input id={`person-${number}-name`} name={`person${number}Name`} autoComplete="off" maxLength={80} required value={name} onChange={event => setName(event.target.value)} placeholder={number === 1 ? 'Your name' : 'Their name'} />
+        </div>
+        <div className="tomo-player-field">
+          <label htmlFor={`person-${number}-dob`}><ArcadeGlyph name="calendar" />Birthday <span lang="my">မွေးနေ့</span></label>
+          <input id={`person-${number}-dob`} name={`person${number}Birthday`} type="date" min="0100-01-01" max={localTodayISO()} required value={dob} onChange={event => setDob(event.target.value)} />
+        </div>
       </div>
     </fieldset>
   );
@@ -42,7 +47,7 @@ function InputSection({ p1Name, setP1Name, p1Dob, setP1Dob, p2Name, setP2Name, p
           </div></fieldset>
           <fieldset disabled={loading}><legend>Choose your story’s vibe</legend><div className="tomo-vibe-deck">
             {[['Sweet', 'Warm & caring'], ['Playful', 'A little teasing'], ['Mystic', 'Thoughtful & poetic']].map(([value, detail]) => (
-              <button type="button" key={value} data-vibe={value.toLowerCase()} aria-pressed={mood === value} onClick={() => setMood(value)} className="tomo-vibe-card">
+              <button type="button" key={value} data-vibe={value.toLowerCase()} aria-pressed={mood === value} onClick={() => { setMood(value); void audioManager.playEffect(value); }} className="tomo-vibe-card">
                 <span className="tomo-vibe-check"><ArcadeGlyph name="check" /></span>
                 <VibeSticker vibe={value} />
                 <strong>{value}</strong><small>{detail}</small>

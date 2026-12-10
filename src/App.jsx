@@ -14,6 +14,7 @@ import { readStorage, writeStorage, removeStorage } from './utils/storage';
 
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import AudioController from './components/AudioController';
+import { audioManager } from './utils/audioManager';
 import './tomo.css';
 import './arcade.css';
 import './arcade-controls.css';
@@ -150,6 +151,7 @@ function TomoApp() {
       return;
     }
     setInputError('');
+    void audioManager.primeEffects();
 
     const requestId = ++requestIdRef.current;
     readingTriggerRef.current = document.activeElement;

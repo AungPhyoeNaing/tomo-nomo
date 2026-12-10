@@ -8,6 +8,7 @@ import TomoPortrait from './TomoPortrait';
 import { chartPlacementLabel } from '../utils/chartNotes';
 import { createTomoCard } from '../utils/destinyCard';
 import CardPreview from './CardPreview';
+import { audioManager } from '../utils/audioManager';
 
 function ReadingText({ text }) {
   return <div className="tomo-reading-text" lang="my">{String(text || '').split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => {
@@ -40,21 +41,38 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
     const numericScore = Number(result.chemistry_score);
     const targetScore = Math.min(100, Math.max(0, Number.isFinite(numericScore) ? Math.round(numericScore) : 50));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotion.matches) {
-      setAnimatedScore(targetScore);
-      return;
-    }
-    setAnimatedScore(0);
+    setAnimatedScore(reducedMotion.matches ? targetScore : 0);
     const ring = scoreRing.current;
     let animId = 0;
     let observer;
+    let finished = false;
+
+    const finishReveal = () => {
+      if (finished) return;
+      finished = true;
+      setAnimatedScore(targetScore);
+      const bounds = ring.getBoundingClientRect();
+      const x = (bounds.left + bounds.width / 2) / window.innerWidth;
+      const y = (bounds.top + bounds.height / 2) / window.innerHeight;
+      const onScreen = x > 0 && x < 1 && y > 0 && y < 1;
+      if (onScreen) void audioManager.playEffect('score');
+      if (reducedMotion.matches) return;
+      setRevealedResult(result);
+      if (onScreen) {
+        confetti({ particleCount: 38, spread: 70, startVelocity: 24, gravity: 0.85, scalar: 0.75, origin: { x, y }, colors: ['#ffcb83', '#ff9769', '#e5b3ff'], disableForReducedMotion: true });
+      }
+    };
 
     const startReveal = () => {
       observer?.disconnect();
+      if (reducedMotion.matches) {
+        finishReveal();
+        return;
+      }
       const startTime = performance.now();
       const animate = now => {
         if (reducedMotion.matches) {
-          setAnimatedScore(targetScore);
+          finishReveal();
           return;
         }
         const progress = Math.min(1, (now - startTime) / 900);
@@ -65,13 +83,7 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
           return;
         }
 
-        setRevealedResult(result);
-        const bounds = ring.getBoundingClientRect();
-        const x = (bounds.left + bounds.width / 2) / window.innerWidth;
-        const y = (bounds.top + bounds.height / 2) / window.innerHeight;
-        if (x > 0 && x < 1 && y > 0 && y < 1) {
-          confetti({ particleCount: 38, spread: 70, startVelocity: 24, gravity: 0.85, scalar: 0.75, origin: { x, y }, colors: ['#ffcb83', '#ff9769', '#e5b3ff'], disableForReducedMotion: true });
-        }
+        finishReveal();
       };
       animId = requestAnimationFrame(animate);
     };
@@ -86,9 +98,11 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
     }
     const finishWithoutMotion = () => {
       if (!reducedMotion.matches) return;
-      observer?.disconnect();
-      cancelAnimationFrame(animId);
       setAnimatedScore(targetScore);
+      if (animId) {
+        cancelAnimationFrame(animId);
+        finishReveal();
+      }
     };
     reducedMotion.addEventListener('change', finishWithoutMotion);
     return () => {

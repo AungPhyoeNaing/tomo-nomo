@@ -38,17 +38,13 @@ body.dark .arcade-audio.is-nomo { color: #d1fae0; }body.dark .arcade-audio.is-no
   body .tomo-experience .tomo-icon-button { min-height: 44px; min-width: 42px; padding: 4px 9px; }
   .arcade-audio-label { display: none; }
   body .tomo-experience .page-section { min-width: 0; padding-block: 32px; }
-  body .tomo-experience :is(.tomo-section-heading, .tomo-reading-text, .tomo-match-story, .tomo-profile-tabs button, .tomo-person, .tomo-form-actions, .tomo-growth-grid > section) { min-width: 0; }
+  body .tomo-experience :is(.tomo-section-heading, .tomo-reading-text, .tomo-match-story, .tomo-profile-tabs button, .tomo-form-actions, .tomo-growth-grid > section) { min-width: 0; }
   body .tomo-experience .tomo-section-heading h2 { font-size: clamp(27px, 8vw, 39px); overflow-wrap: anywhere; }
-  body .tomo-experience .tomo-person { padding: 16px 12px; }
-  body .tomo-experience .tomo-person :is(input, select), body .nomo-scroll-wrapper :is(input:not([type=range]), select) { min-width: 0; width: 100%; max-width: 100%; font-size: 16px; min-height: 50px; }
+  body .nomo-scroll-wrapper :is(input:not([type=range]), select) { min-width: 0; width: 100%; max-width: 100%; font-size: 16px; min-height: 50px; }
   body .tomo-experience .tomo-choice-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   body .tomo-experience .tomo-choice { min-width: 0; padding: 14px 10px; gap: 8px; flex-wrap: wrap; }
   body .tomo-experience .tomo-choice small { font-size: 11px; line-height: 1.6; }
   body .tomo-experience .tomo-choice-check { margin-left: auto; }
-  body .tomo-experience .tomo-tone-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  body .tomo-experience .tomo-tone { min-width: 0; padding: 14px 5px; min-height: 132px; font-size: 16px; }
-  body .tomo-experience .tomo-tone small { font-size: 10px; line-height: 1.6; }
   body .tomo-experience .tomo-form-actions { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
   body .tomo-experience .tomo-form-actions > button { width: 100%; min-height: 48px; white-space: normal; }
   body .tomo-experience .tomo-form-tools { flex-direction: column; gap: 10px; font-size: 11px; }
@@ -84,8 +80,6 @@ body.dark .arcade-audio.is-nomo { color: #d1fae0; }body.dark .arcade-audio.is-no
 }
 @media (max-width: 380px) {
   body .tomo-experience .tomo-brand > .tomo-portrait { display: none; }
-  body .tomo-experience .tomo-person legend { gap: 8px; }.tomo-person legend .player-avatar { width: 42px; height: 42px; }
-  body .tomo-experience .tomo-tone small { font-size: 10px; }
   body .nomo-scroll-wrapper .glass-nav > div > a { font-size: 11px; padding-inline: 9px; }
   body .nomo-scroll-wrapper .glass-nav > a > .relative { display: none; }
 }

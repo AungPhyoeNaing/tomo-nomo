@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ArcadeGlyph from './ArcadeGlyph';
 
 function NomoIllustration() {
   return (
-    <svg className="tomo-stage-mascot nomo-stage-mascot" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 220 220" fill="none" aria-hidden="true">
       <path d="M80 155q-15 8-13 23m73-23q15 8 13 23" stroke="#68abac" strokeWidth="16" strokeLinecap="round" />
       <path d="M80 177v24q10 14 23 1l7-8 7 8q13 13 23-1v-24" fill="#70b4b6" stroke="#244452" strokeWidth="4" />
       <path d="M77 146h66v32q-2 18-33 18t-33-18Z" fill="#a4ded5" stroke="#244452" strokeWidth="4" />
@@ -45,17 +45,57 @@ function StageSky() {
   );
 }
 
+function StageMascot({ character }) {
+  const video = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const clip = video.current;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotion = () => {
+      if (preference.matches) {
+        clip.pause();
+      } else {
+        clip.play().catch(() => {});
+      }
+    };
+    updateMotion();
+    preference.addEventListener('change', updateMotion);
+    return () => preference.removeEventListener('change', updateMotion);
+  }, []);
+
+  return (
+    <span className="tomo-stage-mascot" aria-hidden="true">
+      {character === 'tomo'
+        ? <img src="/mascots/tomo-wave.webp" width="256" height="256" alt="" draggable={false} />
+        : <NomoIllustration />}
+      <video
+        ref={video}
+        className={playing ? 'is-playing' : undefined}
+        src={`/${character}-main.mp4`}
+        muted
+        loop
+        playsInline
+        preload="none"
+        tabIndex={-1}
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
+      />
+    </span>
+  );
+}
+
 export default function TomoStage({ isTomo, boops, onBoop }) {
   const reactions = ['Hey, that tickles!', 'Bestie energy detected.', 'Okay, we like you!', 'One more adventure?'];
+  const character = isTomo ? 'tomo' : 'nomo';
   return (
     <div className="tomo-stage" data-world={isTomo ? 'solar' : 'ice'}>
       <StageSky />
       <div className="tomo-stage-ticket"><ArcadeGlyph name={isTomo ? 'heart' : 'bolt'} />{isTomo ? 'A little cosmic chemistry' : 'Bestie knowledge: put to the test'}</div>
       <button type="button" className="tomo-stage-boop" onClick={onBoop} aria-label={`Say hello to ${isTomo ? 'Tomo' : 'Nomo'}`}>
         <span className="tomo-stage-halo" aria-hidden="true" />
-        {isTomo
-          ? <img className="tomo-stage-mascot" src="/mascots/tomo-wave.webp" width="256" height="256" alt="" draggable={false} />
-          : <NomoIllustration />}
+        <StageMascot key={character} character={character} />
       </button>
       <div className="tomo-stage-speech" role="status">
         <span key={boops}>{boops ? reactions[(boops - 1) % reactions.length] : isTomo ? 'You + me = ?' : 'Think you know me?'}</span>

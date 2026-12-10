@@ -1,18 +1,24 @@
 import React from 'react';
 import { localTodayISO, isValidBirthDate } from '../utils/reading';
-import SpellCardFrame from './SpellCardFrame';
 import PlayerAvatar from './PlayerAvatar';
 import ArcadeGlyph from './ArcadeGlyph';
+import VibeSticker from './VibeSticker';
 
 function PersonFields({ number, name, setName, dob, setDob, loading }) {
+  const title = number === 1 ? 'Player one' : 'Player two';
   return (
-    <fieldset className="tomo-person" disabled={loading}>
-      <legend><PlayerAvatar number={number} /><span>{number === 1 ? 'Player one' : 'Player two'}<small>{number === 1 ? 'The main character. That’s you.' : 'Every adventure needs a plus one.'}</small></span></legend>
-      <SpellCardFrame />
-      <label htmlFor={`person-${number}-name`}>Name <span lang="my">အမည်</span></label>
-      <input id={`person-${number}-name`} name={`person${number}Name`} autoComplete="off" maxLength={80} required value={name} onChange={event => setName(event.target.value)} placeholder={number === 1 ? 'Your name' : 'Their name'} />
-      <label htmlFor={`person-${number}-dob`}>Birthday <span lang="my">မွေးနေ့</span></label>
-      <input id={`person-${number}-dob`} name={`person${number}Birthday`} type="date" min="0100-01-01" max={localTodayISO()} required value={dob} onChange={event => setDob(event.target.value)} />
+    <fieldset className="tomo-player-card" data-player={number} disabled={loading}>
+      <legend className="sr-only">{title}</legend>
+      <div className="tomo-player-banner" aria-hidden="true">
+        <PlayerAvatar number={number} />
+        <div><strong>{title}</strong><small>{number === 1 ? 'Your details' : 'Their details'}</small></div>
+      </div>
+      <div className="tomo-player-fields">
+        <label htmlFor={`person-${number}-name`}><ArcadeGlyph name="person" />Name <span lang="my">အမည်</span></label>
+        <input id={`person-${number}-name`} name={`person${number}Name`} autoComplete="off" maxLength={80} required value={name} onChange={event => setName(event.target.value)} placeholder={number === 1 ? 'Your name' : 'Their name'} />
+        <label htmlFor={`person-${number}-dob`}><ArcadeGlyph name="calendar" />Birthday <span lang="my">မွေးနေ့</span></label>
+        <input id={`person-${number}-dob`} name={`person${number}Birthday`} type="date" min="0100-01-01" max={localTodayISO()} required value={dob} onChange={event => setDob(event.target.value)} />
+      </div>
     </fieldset>
   );
 }
@@ -26,7 +32,6 @@ function InputSection({ p1Name, setP1Name, p1Dob, setP1Dob, p2Name, setP2Name, p
         <div className="arcade-form-bar"><span><b aria-hidden="true">☺</b> Duo setup</span><div role="status" aria-label={`${readyFields.filter(Boolean).length} of 4 player details ready`}><span>{readyFields.filter(Boolean).length === 4 ? 'Ready to play' : 'Add your player details'}</span><span className="arcade-ready-meter" aria-hidden="true">{readyFields.map((ready, index) => <i key={index} className={ready ? 'is-ready' : ''} />)}</span></div></div>
         <div className="tomo-people">
           <PersonFields number={1} name={p1Name} setName={setP1Name} dob={p1Dob} setDob={setP1Dob} loading={loading} />
-          <span className="tomo-people-link" aria-hidden="true">&</span>
           <PersonFields number={2} name={p2Name} setName={setP2Name} dob={p2Dob} setDob={setP2Dob} loading={loading} />
         </div>
         <div className="tomo-personalise">
@@ -35,9 +40,13 @@ function InputSection({ p1Name, setP1Name, p1Dob, setP1Dob, p2Name, setP2Name, p
               <button type="button" key={value} data-connection={value.toLowerCase()} aria-pressed={relType === value} onClick={() => setRelType(value)} className={`tomo-choice ${relType === value ? 'is-selected' : ''}`}><span className="tomo-choice-icon"><ArcadeGlyph name={icon} /></span><span>{value}<small>{detail}</small></span><span className="tomo-choice-check" aria-hidden="true">{relType === value ? '✓' : ''}</span></button>
             ))}
           </div></fieldset>
-          <fieldset disabled={loading}><legend>Choose your story’s vibe</legend><div className="tomo-tone-group">
-            {[['Sweet', 'flower', 'Warm & caring'], ['Playful', 'smile', 'A little teasing'], ['Mystic', 'moon', 'Thoughtful & poetic']].map(([value, icon, detail]) => (
-              <button type="button" key={value} data-vibe={value.toLowerCase()} aria-pressed={mood === value} onClick={() => setMood(value)} className={`tomo-tone ${mood === value ? 'is-selected' : ''}`}><span><ArcadeGlyph name={icon} /></span>{value}<small>{detail}</small></button>
+          <fieldset disabled={loading}><legend>Choose your story’s vibe</legend><div className="tomo-vibe-deck">
+            {[['Sweet', 'Warm & caring'], ['Playful', 'A little teasing'], ['Mystic', 'Thoughtful & poetic']].map(([value, detail]) => (
+              <button type="button" key={value} data-vibe={value.toLowerCase()} aria-pressed={mood === value} onClick={() => setMood(value)} className="tomo-vibe-card">
+                <span className="tomo-vibe-check"><ArcadeGlyph name="check" /></span>
+                <VibeSticker vibe={value} />
+                <strong>{value}</strong><small>{detail}</small>
+              </button>
             ))}
           </div></fieldset>
         </div>

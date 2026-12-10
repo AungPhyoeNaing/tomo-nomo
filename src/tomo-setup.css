@@ -1,0 +1,180 @@
+.tomo-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+
+.tomo-player-card {
+  --player-accent: #ffba87;
+  --player-edge: #935f59;
+  --player-banner: #633439;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--player-edge);
+  border-radius: 17px;
+  background: #241d29;
+  box-shadow: 0 4px 0 #120d16;
+}
+
+.tomo-player-card[data-player="2"] {
+  --player-accent: #ddd0ff;
+  --player-edge: #796294;
+  --player-banner: #4a3765;
+}
+
+.tomo-player-banner {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 17px;
+  background:
+    repeating-radial-gradient(ellipse at 100% 85%, transparent 0 17px, #ffffff23 18px, transparent 19px 26px) right center / 105px 100% no-repeat,
+    linear-gradient(104deg, var(--player-banner), #2c2437);
+  border-bottom: 1px solid var(--player-edge);
+}
+
+.tomo-player-banner strong {
+  display: block;
+  color: var(--tomo-ink);
+  font: 500 23px/1 'Fredoka', sans-serif;
+}
+
+.tomo-player-banner small {
+  display: block;
+  margin-top: 5px;
+  color: var(--player-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tomo-player-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 15px 17px 18px;
+}
+
+.tomo-player-fields label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--tomo-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tomo-player-fields label .arcade-glyph {
+  width: 16px;
+  height: 16px;
+  color: var(--player-accent);
+}
+
+.tomo-player-fields label span {
+  margin-inline-start: auto;
+  color: var(--player-accent);
+  font-weight: 500;
+}
+
+.tomo-player-fields input + label { margin-top: 5px; }
+
+.tomo-player-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  color: var(--tomo-ink);
+  background: #17131f;
+  border: 1px solid var(--player-edge);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+
+.tomo-experience .tomo-player-fields input:focus-visible {
+  outline: 2px solid var(--player-accent);
+  outline-offset: 2px;
+}
+
+.tomo-vibe-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tomo-vibe-card {
+  --vibe-ink: #ffd4e4;
+  --vibe-edge: #eb87ad;
+  --vibe-back: #49263d;
+  position: relative;
+  display: grid;
+  grid-template-rows: 55px auto 1fr;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 13px 5px 12px;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--vibe-edge) 60%, #2b2230);
+  border-radius: 18px 18px 11px 11px;
+  background: radial-gradient(circle at 50% 28%, var(--vibe-back), #241b29 72%);
+  color: var(--vibe-ink);
+  box-shadow: 0 3px 0 #160f1a;
+}
+
+.tomo-vibe-card[data-vibe="playful"] {
+  --vibe-ink: #ffe5af;
+  --vibe-edge: #edaf61;
+  --vibe-back: #573522;
+}
+
+.tomo-vibe-card[data-vibe="mystic"] {
+  --vibe-ink: #eee0ff;
+  --vibe-edge: #baa0f0;
+  --vibe-back: #443263;
+}
+
+.tomo-vibe-card[aria-pressed="true"] {
+  border-color: var(--vibe-edge);
+  box-shadow: 0 3px 0 var(--vibe-edge), inset 0 0 0 1px var(--vibe-edge);
+}
+
+.tomo-vibe-card:hover:not(:disabled) { border-color: var(--vibe-ink); }
+.tomo-experience .tomo-vibe-card:focus-visible { outline-color: var(--vibe-ink); }
+
+.tomo-vibe-art {
+  width: 60px;
+  max-width: 85%;
+  height: 55px;
+  filter: drop-shadow(0 3px 0 #1a101d90);
+}
+
+.tomo-vibe-card strong { font: 500 17px/1.1 'Fredoka', sans-serif; }
+.tomo-vibe-card small { font-size: 11px; font-weight: 600; line-height: 1.4; text-align: center; }
+
+.tomo-vibe-check {
+  position: absolute;
+  inset: 7px 7px auto auto;
+  visibility: hidden;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: #271a2b;
+  background: var(--vibe-ink);
+  border-radius: 50%;
+}
+
+.tomo-vibe-card[aria-pressed="true"] .tomo-vibe-check { visibility: visible; }
+.tomo-vibe-check .arcade-glyph { width: 13px; height: 13px; }
+
+@media (max-width: 700px) {
+  .tomo-people { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tomo-player-banner { padding: 11px 13px; }
+  .tomo-player-banner .player-avatar { width: 46px; height: 46px; }
+  .tomo-player-fields { padding-inline: 13px; }
+}
+
+@media (max-width: 380px) {
+  .tomo-vibe-card strong { font-size: 15px; }
+  .tomo-vibe-card small { font-size: 10px; }
+}

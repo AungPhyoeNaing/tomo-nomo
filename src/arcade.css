@@ -61,10 +61,7 @@ body.dark .tomo-experience { --tomo-bg: #211a35; --tomo-paper: #302540; --tomo-i
 .tomo-section-nav { border: 2px solid var(--tomo-line); box-shadow: 0 4px 0 #b6a2cc; border-radius: 14px; }.tomo-section-nav button[aria-current] { background: #7852b9; color: white; }
 .tomo-details .tomo-section-heading { align-items: center; }.tomo-section-kicker { font-size: 11px; }.tomo-section-heading h2 { font-weight: 600; }
 .tomo-reading-form { border: 2px solid #9f88b6; box-shadow: 0 6px 0 #c5b5dd; border-radius: 22px; }
-.tomo-person { background: var(--tomo-bg); border: 2px solid var(--tomo-line); border-radius: 17px; padding: 20px; position: relative; }
-.tomo-person legend { float: left; font-weight: 600; margin-bottom: 14px; }.tomo-person label { clear: both; }.tomo-person legend img { border: 2px solid #b38dc3; border-radius: 14px; }.tomo-person input { background: var(--tomo-paper); border-width: 2px; box-shadow: inset 0 2px 0 #38265208; }
-.tomo-people { grid-template-columns: 1fr 44px 1fr; }.tomo-people-link { width: 30px; height: 30px; border-radius: 50%; background: var(--tomo-tint); color: var(--tomo-accent); margin-top: 0; font-size: 17px; display: grid; place-items: center; }
-.tomo-choice, .tomo-tone { border-width: 2px; box-shadow: 0 3px 0 var(--tomo-line); transition: transform .15s, background .15s; }.tomo-choice:hover, .tomo-tone:hover { transform: translateY(-2px); }.tomo-choice.is-selected, .tomo-tone.is-selected { box-shadow: 0 3px 0 var(--tomo-accent); }.tomo-personalise { border-top-style: dashed; border-top-width: 2px; }
+.tomo-choice { border-width: 2px; box-shadow: 0 3px 0 var(--tomo-line); transition: transform .15s, background .15s; }.tomo-choice:hover { transform: translateY(-2px); }.tomo-choice.is-selected { box-shadow: 0 3px 0 var(--tomo-accent); }.tomo-personalise { border-top-style: dashed; border-top-width: 2px; }
 .tomo-form-footer { border-top-style: dashed; border-top-width: 2px; }.tomo-form-footer p { font-weight: 600; }.tomo-form-actions { min-width: 190px; }.tomo-form-actions .tomo-primary { width: 100%; }
 .tomo-match-summary, .tomo-profile-panel, .tomo-letter { border-width: 2px; box-shadow: 0 5px 0 var(--tomo-line); }.tomo-match-summary { background: var(--tomo-paper); }.tomo-score-ring { filter: drop-shadow(0 5px 0 var(--tomo-tint)); }
 .tomo-loading-panel { border: 3px solid var(--tomo-accent); box-shadow: 0 8px 0 #51317e; }
@@ -77,8 +74,7 @@ body.dark .arcade-mode.mode-active { background: #593950; color: #fff0f7; }body.
   .arcade-machine { border-radius: 17px; margin-top: 23px; }.arcade-machine-top { padding-inline: 12px; font-size: 9px; }.arcade-machine-top > span:last-child { font-size: 8px; }
   .arcade-stage { height: 280px; }.stage-ticket { top: 14px; left: 12px; font-size: 9px; }.stage-speech { top: 62px; left: 53%; font-size: 13px; padding: 9px; }.duo-boop { bottom: 21px; scale: .88; transform-origin: left bottom; }.stage-name { bottom: 28px; font-size: 11px; }.name-one { right: calc(50% + 30px); }.name-two { left: calc(50% + 25px); }.spark-one { left: 8%; }.spark-two { right: 9%; }.cloud-one { left: -15px; }.cloud-two { right: -22px; }
   .arcade-control-deck { padding: 14px 12px 19px; }.arcade-mode-picker { gap: 8px; }.arcade-mode { padding: 12px 9px; gap: 8px; min-height: 69px; }.mode-icon { width: 29px; height: 33px; font-size: 23px; flex-shrink: 0; }.arcade-mode strong { font-size: 21px; }.arcade-mode small { font-size: 8px; max-width: 92px; line-height: 1.5; }.mode-light { display: none; }
-  .arcade-start-row { flex-direction: column; text-align: center; gap: 15px; padding-top: 20px; }.arcade-start-row p strong { font-size: 11px; }.arcade-start-row p > span { font-size: 9px; }.arcade-play { width: 100%; }.arcade-bottom-note { flex-direction: column; align-items: center; gap: 7px; font-size: 9px; }.arcade-next { font-size: 9px; margin-top: 30px; }
-  .tomo-people { grid-template-columns: 1fr; gap: 15px; }.tomo-people-link { display: none; }.tomo-person { padding: 16px; }.tomo-person + .tomo-people-link + .tomo-person { padding-top: 16px; border-top: 2px solid var(--tomo-line); }.tomo-reading-form { padding: 18px 14px; }.tomo-section-heading h2 { font-size: 31px; }.tomo-details .tomo-section-heading { align-items: flex-start; }
+  .arcade-start-row { flex-direction: column; text-align: center; gap: 15px; padding-top: 20px; }.arcade-start-row p strong { font-size: 11px; }.arcade-start-row p > span { font-size: 9px; }.arcade-play { width: 100%; }.arcade-bottom-note { flex-direction: column; align-items: center; gap: 7px; font-size: 9px; }.arcade-next { font-size: 9px; margin-top: 30px; }.tomo-reading-form { padding: 18px 14px; }.tomo-section-heading h2 { font-size: 31px; }.tomo-details .tomo-section-heading { align-items: flex-start; }
 }
 /* Nomo shares the same toy controls, with a mint-blue playfield. */
 .nomo-scroll-wrapper { --tomo-muted: #526f7d; --tomo-line: #a7cdd1; background: #e5f3f1 !important; background-image: radial-gradient(#73aab52c 1px, transparent 1px) !important; background-size: 22px 22px !important; }
@@ -148,7 +144,7 @@ body.dark .nomo-scroll-wrapper .nomo-card, body.dark .nomo-scroll-wrapper .nomo-
 .arcade-mode.nomo-mode.mode-active { background: #ccf6ba; border-color: #358785; box-shadow: 0 4px 0 #358785; color: #205b5e; }
 .mode-icon { background: #fff8dc; color: #d74c89; border-color: #dda0c6; }.nomo-mode .mode-icon { background: #e4fff1; border-color: #89c5b5; }
 .tomo-primary { background: #8439d5; border-color: #52218b; box-shadow: 0 5px 0 #52218b, inset 0 2px 0 #b675f0; }.tomo-primary:hover:not(:disabled) { background: #9345e9; }.tomo-primary:active:not(:disabled) { background: #8439d5; }
-.tomo-choice.is-selected, .tomo-tone.is-selected { background: #eed5ff; }.tomo-person:nth-child(1) { background: #f8e4f2; }.tomo-person:nth-child(3) { background: #eee3ff; }
+.tomo-choice.is-selected { background: #eed5ff; }
 .tomo-section-nav button[aria-current] { background: #8439d5; }.tomo-reading-form { border-color: #a16cc9; box-shadow: 0 6px 0 #b993dc; }
 .nomo-scroll-wrapper { background-color: #d5f5ef !important; }.nomo-scroll-wrapper .glass-nav { background: #e7fff2; border-bottom-color: #75bdba; }
 .nomo-duo-scene::before { content: ''; position: absolute; inset: 5px 60px 10px; border: 2px dashed #45a9a7; border-radius: 50%; transform: rotate(-20deg); }
@@ -157,7 +153,6 @@ body.dark .nomo-scroll-wrapper .nomo-card, body.dark .nomo-scroll-wrapper .nomo-
 body.dark .tomo-experience { --tomo-bg: #28183f; --tomo-ink: #f6efff; --tomo-muted: #ccb7e8; --tomo-line: #7951a0; --tomo-accent: #d3a7ff; --tomo-tint: #513168; }
 body.dark .arcade-hero h1 { color: #ffdc92; text-shadow: 0 3px 0 #a649794d; }
 body.dark .arcade-mode { background: #3d2758; border-color: #78549a; color: #f4e9ff; }body.dark .arcade-mode.mode-active { background: #693458; color: #ffe6f3; }body.dark .arcade-mode.nomo-mode.mode-active { background: #245b50; color: #dbffcf; }
-body.dark .tomo-person:nth-child(1) { background: #44243e; }body.dark .tomo-person:nth-child(3) { background: #38274f; }
-body.dark .tomo-choice.is-selected, body.dark .tomo-tone.is-selected { background: #513168; }
+body.dark .tomo-choice.is-selected { background: #513168; }
 body.dark .nomo-scroll-wrapper { background-color: #143440 !important; }body.dark .nomo-scroll-wrapper .glass-nav { background: #1b3c44; }
 @media(max-width: 700px) { .arcade-character { box-shadow: 0 0 0 10px #ffcf5f, 0 0 0 13px #7137a8; }.arcade-character-nomo { box-shadow: 0 0 0 10px #c1f56f, 0 0 0 13px #176c85; }.nomo-duo-scene::before { inset-inline: 24px; } }

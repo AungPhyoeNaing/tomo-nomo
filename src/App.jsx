@@ -20,6 +20,7 @@ import './arcade-controls.css';
 import './tomo-aura.css';
 import './experience-controls.css';
 import './tomo-illustrations.css';
+import './tomo-setup.css';
 
 
 function TomoApp() {

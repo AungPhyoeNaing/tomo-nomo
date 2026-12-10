@@ -1,17 +1,17 @@
 .tomo-people {
-  --ticket-ink: #342432;
-  --ticket-edge: #bb947f;
+  --ticket-ink: var(--tomo-ink);
+  --ticket-edge: var(--tomo-line);
   overflow: hidden;
-  border: 1px solid #ffce9e;
-  border-radius: 19px;
-  background: #fff0da;
+  border: 2px solid color-mix(in srgb, var(--tomo-accent) 55%, var(--tomo-line));
+  border-radius: 22px 6px 22px 6px;
+  background: var(--control-soft);
   color: var(--ticket-ink);
-  box-shadow: 0 5px 0 #9b665d, 0 9px 0 #160e18;
+  box-shadow: 0 5px 0 #151319;
 }
 
 .tomo-player-card {
-  --player-accent: #783e31;
-  --player-badge: #f7d1b4;
+  --player-accent: var(--tomo-accent);
+  --player-badge: var(--tomo-tint);
   display: grid;
   grid-template-columns: minmax(150px, .72fr) minmax(0, 2fr);
   align-items: center;
@@ -19,14 +19,15 @@
   min-width: 0;
   padding: 22px clamp(16px, 3vw, 32px);
   border: 0;
+  background: linear-gradient(135deg, #ff9b6814, transparent 65%);
 }
 
 .tomo-player-card + .tomo-player-card {
-  --player-accent: #654780;
-  --player-badge: #e6cef2;
+  --player-accent: var(--aura-gold, #ffd784);
+  --player-badge: #3e2842;
   position: relative;
-  border-top: 1px dashed var(--ticket-edge);
-  background: #fae7db;
+  border-top: 2px dashed var(--ticket-edge);
+  background: #16101d5c;
 }
 
 .tomo-player-card + .tomo-player-card::before,
@@ -36,7 +37,7 @@
   top: -7px;
   width: 13px;
   height: 13px;
-  border: 1px solid var(--ticket-edge);
+  border: 2px solid var(--ticket-edge);
   border-radius: 50%;
   background: var(--tomo-paper);
 }
@@ -52,6 +53,7 @@
 
 .tomo-player-identity .player-avatar {
   padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--player-accent) 45%, transparent);
   border-radius: 15px;
   background: var(--player-badge);
   filter: none;
@@ -59,6 +61,7 @@
 
 .tomo-player-identity strong {
   display: block;
+  color: var(--ticket-ink);
   font: 500 23px/1 'Fredoka', sans-serif;
 }
 
@@ -82,6 +85,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  color: var(--ticket-ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -94,26 +98,32 @@
 
 .tomo-player-fields label span {
   margin-inline-start: auto;
-  color: var(--player-accent);
+  color: var(--tomo-muted);
   font-weight: 500;
 }
 
 .tomo-player-fields input {
-  color-scheme: light;
+  color-scheme: dark;
   width: 100%;
   min-width: 0;
   min-height: 48px;
-  color: var(--ticket-ink);
-  background: #fffaf0;
-  border: 1px solid #ad847d;
+  color: var(--tomo-ink);
+  background: var(--tomo-bg);
+  border: 1.5px solid var(--tomo-line);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 16px;
+  transition: border-color .15s, background .15s;
 }
 
-.tomo-player-fields input::placeholder { color: #725761; }
+.tomo-player-fields input::placeholder { color: var(--tomo-muted); opacity: 0.72; }
+
+.tomo-player-fields input:hover:not(:disabled) {
+  border-color: var(--player-accent);
+}
 
 .tomo-experience .tomo-player-fields input:focus-visible {
+  border-color: var(--player-accent);
   outline: 2px solid var(--player-accent);
   outline-offset: 2px;
 }

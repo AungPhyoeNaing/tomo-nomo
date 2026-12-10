@@ -18,6 +18,8 @@ function ReadingText({ text }) {
 
 function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
   const [animatedScore, setAnimatedScore] = useState(0);
+  const [revealedResult, setRevealedResult] = useState(null);
+  const scoreRing = useRef(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportedCard, setExportedCard] = useState(null);
   const [exportError, setExportError] = useState('');
@@ -37,29 +39,63 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
     setExportError('');
     const numericScore = Number(result.chemistry_score);
     const targetScore = Math.min(100, Math.max(0, Number.isFinite(numericScore) ? Math.round(numericScore) : 50));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) {
       setAnimatedScore(targetScore);
       return;
     }
-    const startTime = performance.now();
-    const duration = 900;
+    setAnimatedScore(0);
+    const ring = scoreRing.current;
     let animId = 0;
+    let observer;
 
-    const animate = (now) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      // Ease out cubic
-      const easeProgress = 1 - Math.pow(1 - progress, 3);
-      setAnimatedScore(Math.round(easeProgress * targetScore));
+    const startReveal = () => {
+      observer?.disconnect();
+      const startTime = performance.now();
+      const animate = now => {
+        if (reducedMotion.matches) {
+          setAnimatedScore(targetScore);
+          return;
+        }
+        const progress = Math.min(1, (now - startTime) / 900);
+        setAnimatedScore(Math.round((1 - (1 - progress) ** 3) * targetScore));
 
-      if (progress < 1) {
-        animId = requestAnimationFrame(animate);
-      }
+        if (progress < 1) {
+          animId = requestAnimationFrame(animate);
+          return;
+        }
+
+        setRevealedResult(result);
+        const bounds = ring.getBoundingClientRect();
+        const x = (bounds.left + bounds.width / 2) / window.innerWidth;
+        const y = (bounds.top + bounds.height / 2) / window.innerHeight;
+        if (x > 0 && x < 1 && y > 0 && y < 1) {
+          confetti({ particleCount: 38, spread: 70, startVelocity: 24, gravity: 0.85, scalar: 0.75, origin: { x, y }, colors: ['#ffcb83', '#ff9769', '#e5b3ff'], disableForReducedMotion: true });
+        }
+      };
+      animId = requestAnimationFrame(animate);
     };
 
-    animId = requestAnimationFrame(animate);
-    const celebration = setTimeout(() => confetti({ particleCount: 65, spread: 65, origin: { y: 0.6 }, colors: ['#be98ed', '#f4adc4', '#ffe69a', '#9dceb5'], disableForReducedMotion: true }), 450);
-    return () => { cancelAnimationFrame(animId); clearTimeout(celebration); };
+    if (typeof IntersectionObserver === 'undefined') {
+      startReveal();
+    } else {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= 0.45) startReveal();
+      }, { threshold: 0.45 });
+      observer.observe(ring);
+    }
+    const finishWithoutMotion = () => {
+      if (!reducedMotion.matches) return;
+      observer?.disconnect();
+      cancelAnimationFrame(animId);
+      setAnimatedScore(targetScore);
+    };
+    reducedMotion.addEventListener('change', finishWithoutMotion);
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(animId);
+      reducedMotion.removeEventListener('change', finishWithoutMotion);
+    };
   }, [result]);
 
   const analysis = useMemo(() => result.p1Secret && result.p2Secret ? analyzePair(result.p1Secret, result.p2Secret, relType) : null, [result, relType]);
@@ -97,8 +133,8 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
         <div className="tomo-section-heading"><div><p className="tomo-section-kicker">✦ Duo story unlocked!</p><h2 id="match-heading">{p1Name} <span className="tomo-name-amp">&</span> {p2Name}</h2></div><div className="tomo-reading-tags"><span>{relType === 'Couple' ? '♡ Couple' : '✳ Friends'}</span><span>{mood} voice</span></div></div>
         <div className="tomo-reading-origin"><span>{result.readingInfo?.source === 'gemini' ? `Gemini AI · ${result.readingInfo.model}${result.readingInfo.cached ? ' · cached' : ''}` : result.readingInfo?.fallback ? 'Built-in fallback · AI did not complete' : 'Built-in story · no AI used'}</span><p>Astrology-inspired entertainment, not a measured personality or relationship probability. Birth time is not supplied; chart details are approximate.</p></div>
         {result.readingInfo?.fallback && result.readingInfo.failureMessage && <div className="tomo-reading-origin" role="status"><p>{result.readingInfo.failureMessage}{result.readingInfo.reference && <> Support reference: {result.readingInfo.reference}.</>}</p></div>}
-        <div className="tomo-match-summary">
-          <div className="tomo-score-ring" role="img" aria-label={String(result.chemistry_score) + ' out of 100 compatibility points'}>
+        <div className="tomo-match-summary" data-score-revealed={revealedResult === result || undefined}>
+          <div ref={scoreRing} className="tomo-score-ring" role="img" aria-label={String(result.chemistry_score) + ' out of 100 compatibility points'}>
             <svg className="tomo-score-dial" viewBox="0 0 100 100" fill="none" aria-hidden="true">
               <circle className="score-ticks" cx="50" cy="50" r="45" pathLength="40" strokeDasharray=".18 .82" strokeWidth="2.2" transform="rotate(-90 50 50)" />
               <circle className="score-track" cx="50" cy="50" r="39" strokeWidth="3" />
@@ -126,7 +162,9 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
             event.preventDefault(); setProfileIndex(next); profileTabs.current[next]?.focus();
           }}><PlayerAvatar number={index + 1} /><span>{name}<small>{index === 0 ? 'First person' : 'Second person'}</small></span><span className="tomo-profile-tab-mark" aria-hidden="true">{profileIndex === index ? '✦' : '↗'}</span></button>)}</div>
           <article id="profile-panel" role="tabpanel" aria-labelledby={'profile-tab-' + profileIndex} tabIndex={0} className="tomo-profile-panel">
-            <ReadingText text={profileIndex === 0 ? result.tomo_deep_reading_p1 : result.tomo_deep_reading_p2} />
+            <div key={profileIndex} className="tomo-profile-page" data-profile={profileIndex}>
+              <ReadingText text={profileIndex === 0 ? result.tomo_deep_reading_p1 : result.tomo_deep_reading_p2} />
+            </div>
             <details className="tomo-chart-notes"><summary>Birth chart notes</summary><p>Birth time and time zone were not supplied. Planet signs use noon UTC estimates; alternatives shown may apply at other birth times or time zones.</p><div>{[['Sun', chartPlacementLabel(profile, 'sun')], ['Moon', chartPlacementLabel(profile, 'moon')], ['Venus', chartPlacementLabel(profile, 'venus')], ['Mars', chartPlacementLabel(profile, 'mars')], ['Life path', profile.lifePathNumber]].filter(([, value]) => value).map(([label, value]) => <span key={label}>{label}<strong>{value}</strong></span>)}</div><p>Chinese year uses an approximate February 4 solar-year boundary. Mahabote houses use a simplified Myanmar-year calculation.</p></details>
           </article>
         </div>

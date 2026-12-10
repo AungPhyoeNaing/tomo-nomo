@@ -21,6 +21,7 @@ import './tomo-aura.css';
 import './experience-controls.css';
 import './tomo-illustrations.css';
 import './tomo-setup.css';
+import './tomo-motion.css';
 
 
 function TomoApp() {
@@ -101,7 +102,8 @@ function TomoApp() {
     setActivePage(pageId);
     const element = document.getElementById(pageId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      element.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
     }
   };
 

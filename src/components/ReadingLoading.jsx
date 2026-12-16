@@ -2,7 +2,23 @@ import React, { useEffect, useRef, useState } from 'react';
 import TomoPortrait from './TomoPortrait';
 import './ReadingLoading.css';
 
-export default function ReadingLoading({ onCancel, returnFocusRef }) {
+export const MAGIC_FRAMES = [
+  '/mascots/magic/tomo-magic-1.webp',
+  '/mascots/magic/tomo-magic-2.webp',
+  '/mascots/magic/tomo-magic-3.webp',
+  '/mascots/magic/tomo-magic-4.webp',
+];
+
+const MAGIC_PARTICLES = [
+  { char: '✦', id: 'a' },
+  { char: '✧', id: 'b' },
+  { char: '★', id: 'c' },
+  { char: '♥', id: 'd' },
+  { char: '✦', id: 'e' },
+  { char: '♥', id: 'f' },
+];
+
+export default function ReadingLoading({ onCancel, returnFocusRef, isBuiltIn = false }) {
   const panelRef = useRef(null);
   const cancelRef = useRef(null);
   const [longWait, setLongWait] = useState(false);
@@ -15,7 +31,7 @@ export default function ReadingLoading({ onCancel, returnFocusRef }) {
       clearTimeout(timer);
       previousFocus?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [returnFocusRef]);
 
   const handleKeyDown = event => {
     if (event.key === 'Escape') {
@@ -31,28 +47,66 @@ export default function ReadingLoading({ onCancel, returnFocusRef }) {
   return (
     <div className="tomo-loading" role="dialog" aria-modal="true" aria-labelledby="loading-title" aria-describedby="loading-description" onKeyDown={handleKeyDown}>
       <div ref={panelRef} tabIndex={-1} className="tomo-loading-panel tomo-letter-loading">
-        <div className="tomo-letter-scene" aria-hidden="true">
-          <svg className="tomo-loading-letter" viewBox="0 0 150 190" fill="none">
-            <path d="M12 3H116L144 31V177Q144 186 135 186H12Q4 186 4 178V12Q4 3 12 3Z" fill="#fff0d2" stroke="#d99c62" strokeWidth="2" />
-            <path d="M116 4V25Q116 31 122 31H143" fill="#f1cf9f" stroke="#d99c62" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M25 31H68" stroke="#bd734a" strokeWidth="3" strokeLinecap="round" />
-            <g className="tomo-letter-ink" stroke="#a96542" strokeWidth="3" strokeLinecap="round">
-              <path className="tomo-letter-line" pathLength="1" d="M25 57Q45 54 65 57T120 57" />
-              <path className="tomo-letter-line" pathLength="1" d="M25 74Q49 71 72 74T113 74" />
-              <path className="tomo-letter-line" pathLength="1" d="M25 91Q47 88 68 91T120 91" />
-              <path className="tomo-letter-line" pathLength="1" d="M25 108Q45 105 66 108T96 108" />
-            </g>
-            <path d="M102 158C99 155 87 147 87 140C87 133 97 131 102 138C107 131 117 133 117 140C117 147 105 155 102 158Z" fill="#c46b40" />
-            <path d="M24 160H64" stroke="#d7af7d" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span className="tomo-loading-mascot"><TomoPortrait pose="note" /></span>
+        <div className="tomo-loading-bar" aria-hidden="true">
+          <span className="tomo-loading-bar-title"><i />TOMO · MAGIC GLOBE</span>
+          <span className="tomo-loading-bar-tag">{isBuiltIn ? '✦ STORY CAST' : '✦ LIVE CAST'}</span>
         </div>
-        <h2 id="loading-title">Tomo is writing<br />your duo’s story…</h2>
-        <p id="loading-description" lang="my">တိုမိုက နှစ်ယောက်လုံးအတွက် ဖတ်ရှုချက်လေး ပြင်ဆင်နေပြီနော်။</p>
-        <p className="tomo-loading-reassurance" role="status" aria-live="polite" aria-atomic="true">
-          {longWait ? 'Still writing. You can keep waiting or cancel.' : 'This may take a minute.'}
-        </p>
-        <button ref={cancelRef} type="button" className="tomo-outline-button tomo-cancel-reading" onClick={onCancel}>Cancel reading</button>
+        <div className="tomo-loading-body">
+          <div className="tomo-magic-wrap" aria-hidden="true">
+            <div className="tomo-magic-halo" />
+            <div className="tomo-magic-orbit" />
+            <span className="tomo-magic-spark tomo-magic-spark-a">✦</span>
+            <span className="tomo-magic-spark tomo-magic-spark-b">✧</span>
+            <span className="tomo-magic-spark tomo-magic-spark-c">★</span>
+            <span className="tomo-magic-spark tomo-magic-spark-d">✦</span>
+            <div className="tomo-magic-stage">
+              <span className="tomo-magic-fallback"><TomoPortrait pose="note" /></span>
+              <div className="tomo-magic-cinema">
+                {MAGIC_FRAMES.map((src, index) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    className={`tomo-magic-frame tomo-magic-frame-${index + 1}`}
+                    loading="eager"
+                    decoding="sync"
+                    draggable={false}
+                  />
+                ))}
+                <div className="tomo-magic-orb-aura" />
+                <div className="tomo-magic-ring" />
+                <div className="tomo-magic-shock-rays" />
+                <div className="tomo-magic-flash" />
+                <div className="tomo-magic-particles">
+                  {MAGIC_PARTICLES.map(particle => (
+                    <span key={particle.id} className={`tomo-magic-particle tomo-magic-particle-${particle.id}`}>
+                      {particle.char}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <h2 id="loading-title">
+            Tomo is checking<br />
+            <span className="tomo-loading-accent">the magic globe…</span>
+          </h2>
+          <div className="tomo-magic-meter" aria-hidden="true">
+            <div className="tomo-magic-meter-fill" />
+          </div>
+          <p id="loading-description" className="tomo-loading-charm" lang="my">
+            တိုမိုက မှော်ဖန်လုံးလေးထဲ နှစ်ယောက်လုံးရဲ့ ဖတ်ရှုချက်ကို ကြည့်ပေးနေပြီနော်။
+          </p>
+          <p className="tomo-loading-reassurance" role="status" aria-live="polite" aria-atomic="true">
+            <span className="tomo-reassurance-star" aria-hidden="true">✦</span>
+            {isBuiltIn
+              ? 'Conjuring your duo’s story…'
+              : longWait
+                ? 'Still conjuring your story. You can keep waiting or cancel.'
+                : 'This may take a minute.'}
+          </p>
+          <button ref={cancelRef} type="button" className="tomo-outline-button tomo-cancel-reading" onClick={onCancel}>Cancel reading</button>
+        </div>
       </div>
     </div>
   );

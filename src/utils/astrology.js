@@ -44,7 +44,7 @@ export function getZodiacFromLongitude(elon) {
 // Astronomical Ephemeris Calculation for Sun, Moon, Venus, Mars
 const planetCache = new Map();
 const HOUR_MS = 3600000;
-export const CALCULATION_VERSION = 'chart-v3-neutral-score';
+export const CALCULATION_VERSION = 'chart-v4-warm-score';
 
 export function getAstronomicalPlanets(dateString) {
   if (planetCache.has(dateString)) return structuredClone(planetCache.get(dateString));
@@ -91,10 +91,10 @@ export const getAspectScore = aspectGameRule;
 
 // Score Resonance Tier Classifier
 export function getScoreResonanceTier(score) {
-  const value = Number.isFinite(score) ? score : 50;
-  if (value >= 75) return { tier: 'SYMBOLIC_ALIGNMENT', levelMm: 'ဂိမ်းစည်းမျဉ်းများအရ ကိုက်ညီသောအချက်များ များသည်' };
-  if (value >= 60) return { tier: 'SOME_ALIGNMENT', levelMm: 'ဂိမ်းစည်းမျဉ်းများအရ ကိုက်ညီသောအချက်အချို့ ရှိသည်' };
-  if (value >= 40) return { tier: 'MIXED_SYMBOLS', levelMm: 'ကိုက်ညီမှုနှင့် ကွာခြားမှု ရောနှောနေသော ဂိမ်းအမှတ်' };
+  const value = Number.isFinite(score) ? score : 65;
+  if (value >= 82) return { tier: 'SYMBOLIC_ALIGNMENT', levelMm: 'ဂိမ်းစည်းမျဉ်းများအရ ကိုက်ညီသောအချက်များ များသည်' };
+  if (value >= 70) return { tier: 'SOME_ALIGNMENT', levelMm: 'ဂိမ်းစည်းမျဉ်းများအရ ကိုက်ညီသောအချက်အချို့ ရှိသည်' };
+  if (value >= 58) return { tier: 'MIXED_SYMBOLS', levelMm: 'ကိုက်ညီမှုနှင့် ကွာခြားမှု ရောနှောနေသော ဂိမ်းအမှတ်' };
   return { tier: 'CONTRASTING_SYMBOLS', levelMm: 'ဂိမ်းစည်းမျဉ်းများအရ ကွာခြားသောအချက်များ များသည်' };
 }
 

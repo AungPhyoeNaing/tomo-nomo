@@ -26,8 +26,8 @@ test('all 1,260 sampled scores are unchanged by swapping player order', () => {
 });
 
 test('same animals use the intended same-animal score and harmonic numerology is symmetric', () => {
-  assert.equal(getChineseAnimalSynergyScore({ animal: 'Rat' }, { animal: 'Rat' }), 60);
-  assert.equal(getChineseAnimalSynergyScore({ animal: 'Rat' }, { animal: 'Dragon' }), 80);
+  assert.equal(getChineseAnimalSynergyScore({ animal: 'Rat' }, { animal: 'Rat' }), 79);
+  assert.equal(getChineseAnimalSynergyScore({ animal: 'Rat' }, { animal: 'Dragon' }), 93);
   for (const [first, second] of [[1, 5], [2, 8], [3, 9]]) {
     const a = { lifePathNumber: first, destinyNumber: 1, destinyTriad: 'mind' };
     const b = { lifePathNumber: second, destinyNumber: 2, destinyTriad: 'mind' };
@@ -166,7 +166,7 @@ test('each AI prompt explicitly controls voice, relationship scenes and expanded
     assert.ok(prompt.includes(`VOICE: ${mood}`));
     assert.ok(prompt.includes(`MODE: ${relType}`));
     assert.ok(prompt.includes('THREE substantial Burmese paragraphs'));
-    assert.ok(prompt.includes('TWO substantial Burmese paragraphs'));
+    assert.ok(prompt.includes('TWO concise Burmese paragraphs'));
     assert.ok(prompt.includes('1,600–2,400'));
     const [, data] = prompt.split('INPUT_DATA_JSON:\n');
     assert.equal(JSON.parse(data).mood, mood);

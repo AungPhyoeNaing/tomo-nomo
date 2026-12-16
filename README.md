@@ -1,6 +1,6 @@
 # 🌸 Tomo's Destiny Matcher 💖
 
-**Launch availability:** Nomo is temporarily closed. `/nomo` and all nested room URLs show the responsive Coming Soon page, and the public frontend does not load the multiplayer app. The Node server also rejects Socket.IO connections by default. Multiplayer tests explicitly use `createGameServer({ nomoEnabled: true })` to keep verifying the game while it is closed. Reopening requires restoring the Nomo route and deliberately enabling the server after its production hosting is ready. Tomo remains available on Vercel through `/api/reading`.
+**Launch availability:** Nomo is temporarily closed to the public. Production and standard development show Coming Soon at `/nomo` and nested room URLs. The standalone Node server rejects Socket.IO connections by default. For private play on your own Wi-Fi, use `npm run dev:nomo`. Tomo remains available on Vercel through `/api/reading`.
 
 An advanced, interactive single-page web application created for a university project showcase.
 
@@ -89,35 +89,21 @@ The root install provides the Vite client. The second install provides the Expre
 
 For Tomo, set `GEMINI_API_KEY` in the ignored root `.env` and run `npm run dev`. Vite serves `/api/reading` directly using the production reading handler; a separate backend process is not required for AI readings. Restart Vite after changing the key if it has not restarted automatically.
 
-For Nomo multiplayer, also run the Socket.IO server in a separate terminal:
+### Nomo on local Wi-Fi
+
+After installing both sets of dependencies, start the local game from the project root:
 
 ```bash
-# Terminal 1 - frontend and Tomo AI endpoint
-npm run dev
-
-# Terminal 2 - Nomo Socket.IO server
-cd server
-npm start
+npm run dev:nomo
 ```
 
-Open `http://localhost:5180/`. The Nomo client connects to the server on port `3080` during development.
+Connect both phones to the laptop’s Wi-Fi network. Open the **Network** URL printed by Vite and append `/nomo`, for example `http://192.168.1.10:5180/nomo`. Choose **Create Room** on one phone and **Join Room** on the other, using the same room code. Keep the laptop terminal running while playing and press Ctrl+C to stop serving the game. If the phones cannot open the page, allow TCP port `5180` through the laptop firewall for the trusted private network.
 
-For a local-Wi-Fi game, serve the client on the LAN interface:
-
-```bash
-# Terminal 1
-npm run dev -- --host 0.0.0.0
-
-# Terminal 2
-cd server
-npm start
-```
-
-On each device, open `http://<HOST-LAN-IP>:5180/nomo`. Create a room on one device and join it from the other with the room code. Allow ports `5180` and `3080` through the host firewall on a trusted private network. Internet access is not required after dependencies have been installed; Nomo questions and game state are local.
+The game and Socket.IO share port `5180`. Nomo questions and game state are local. Gameplay needs no internet connection or Gemini key after installation.
 
 ### Production serving
 
-Build the client, then let the Node server serve the generated `dist` directory and Socket.IO endpoint from the same origin:
+Build the client, then let the Node server serve the generated `dist` directory and the reading endpoint from the same origin:
 
 ```bash
 npm run build
@@ -125,7 +111,7 @@ cd server
 npm start
 ```
 
-Open `http://localhost:3080/` (or `http://<HOST-LAN-IP>:3080/` on a private LAN). Do not open the source `index.html` directly; the Vite client and Socket.IO server must be running.
+Open `http://localhost:3080/` (or `http://<HOST-LAN-IP>:3080/` on a private LAN). This build shows Coming Soon at `/nomo`.
 
 ### OpenCode agent checks
 
@@ -153,7 +139,7 @@ Visitor tracking uses `@vercel/analytics/react` in production builds. Enable **W
 3. Redeploy. The `api/reading.js` Vercel Function handles requests alongside the static frontend. No separate multiplayer backend is needed for Tomo readings.
 4. Keep the Google project on the free tier if you want no Gemini API spending. Model availability and quota still depend on that project. Hosting has its own plan limits and terms.
 
-For local development, put `GEMINI_API_KEY=...` in the ignored root `.env` and run `npm run dev`. The Vite development middleware loads server-only environment values and serves the same reading handler directly, without proxying AI requests to port 3080. Missing keys and invalid requests return JSON diagnostics. Run `npm start --prefix server` separately only when using Nomo multiplayer. The Node entry point loads the root `.env` (Node 22+). If using the Node server to serve production `dist`, set the same environment variable on that host; the endpoint works there too.
+For local development, put `GEMINI_API_KEY=...` in the ignored root `.env` and run `npm run dev`. The Vite development middleware loads server-only environment values and serves the same reading handler directly. Missing keys and invalid requests return JSON diagnostics. The Node entry point loads the root `.env` (Node 22+). If using the Node server to serve production `dist`, set the same environment variable on that host; the endpoint works there too.
 
 The endpoint validates inputs, rejects cross-origin browser requests, and returns sanitized errors. Each reading permits at most two Google requests total: the initial generation and either one quality repair (invalid JSON, language, detail or structure) or one retry for a temporary Google HTTP 500/502/503/504. Any additional request uses the same overall deadline, requires enough time for a complete response, and reserves another request from the shared minute/day allowance. Transient retries use a jittered delay and respect Google's retry delay. Authentication, quota, transport failures, blocked/truncated responses and timeouts do not automatically repeat a POST. Gemini responses use a bounded, memory-only cache for 10 minutes. The default limits are five concurrent generations, ten upstream requests per minute (room for five initial calls plus one repair/retry each), and 100 upstream requests per rolling 24 hours **per server instance**. Completed cached readings are served before these checks, identical requests in progress share one generation, and failures release their own cooldown entries. The UI shows the server-provided retry countdown; upstream Gemini quota errors are identified separately. Override the minute/day limits with `TOMO_AI_REQUESTS_PER_MINUTE` and `TOMO_AI_REQUESTS_PER_DAY`, and concurrency with `TOMO_AI_MAX_CONCURRENT`. Existing deployment environment overrides still take precedence: update old values of 2 concurrent / 5 per minute if they were set explicitly. These are app defaults, not Google's published quotas.
 
@@ -171,7 +157,7 @@ Built-in readings combine eight curated everyday story topics with separate Frie
 
 Nomo reconnects using a private player token held in the tab's session storage. A refresh or Wi-Fi interruption can resume the same player within two minutes. Submitted selections and completed quizzes restore their waiting screens; an unfinished quiz can be restarted after a full page refresh. If browser storage is disabled, reconnection works in the current page but a full refresh loses the token. Player tokens and answers are excluded from room broadcasts; answers are revealed after both players finish. Explicitly leaving resets the match for the remaining player.
 
-For static hosting such as Vercel, deploy `server/` to a host that supports a persistent Node process and Socket.IO. Set `VITE_NOMO_SERVER_URL` to that backend's HTTPS origin before building the frontend. On the backend, set `CLIENT_ORIGIN` to the frontend origin (or comma-separated allowed origins). Without `VITE_NOMO_SERVER_URL`, production connects to the same origin; Vercel's SPA rewrite alone does not run the multiplayer server.
+If Nomo is reopened for static hosting such as Vercel, its backend will need a host that supports a persistent Node process and Socket.IO. `VITE_NOMO_SERVER_URL` configures a separate backend origin for the Nomo client, and `CLIENT_ORIGIN` configures the standalone server's allowed frontend origins.
 
 Rooms remain in memory and are lost on server restart. Use one server instance; multiple replicas require shared room storage and a Socket.IO adapter. Idle rooms expire after 45 minutes and results after 10 minutes.
 

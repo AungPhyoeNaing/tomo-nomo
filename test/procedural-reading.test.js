@@ -47,9 +47,9 @@ test('different charts change shared advice and lists even with the same names, 
 });
 
 test('score bands change the shared story without rerolling individual profiles or lists', () => {
-  const low = reading(undefined, undefined, 'Friends', 'Sweet', 39);
-  const middle = reading(undefined, undefined, 'Friends', 'Sweet', 50);
-  const high = reading(undefined, undefined, 'Friends', 'Sweet', 75);
+  const low = reading(undefined, undefined, 'Friends', 'Sweet', 57);
+  const middle = reading(undefined, undefined, 'Friends', 'Sweet', 65);
+  const high = reading(undefined, undefined, 'Friends', 'Sweet', 82);
   assert.notEqual(low.tomo_dynamic_insight, middle.tomo_dynamic_insight);
   assert.notEqual(middle.tomo_secret_advice, high.tomo_secret_advice);
   assert.match(low.tomo_dynamic_insight, /အမှတ်က ဆက်ဆံရေးရဲ့ အဖြေမဟုတ်/);
@@ -58,7 +58,7 @@ test('score bands change the shared story without rerolling individual profiles 
     assert.deepEqual(result.tomo_strengths, middle.tomo_strengths);
     assert.deepEqual(result.tomo_challenges, middle.tomo_challenges);
   }
-  assert.equal(reading(undefined, undefined, 'Friends', 'Sweet', 74).tomo_dynamic_insight, middle.tomo_dynamic_insight);
+  assert.equal(reading(undefined, undefined, 'Friends', 'Sweet', 81).tomo_dynamic_insight, middle.tomo_dynamic_insight);
 });
 
 test('Moon, numerology, Mahabote and Chinese elements influence the relevant prose', () => {
@@ -101,4 +101,18 @@ test('matching chart symbols do not repeat full sentences across a reading', () 
 test('normalizing Unicode names and whitespace does not reroll the story', () => {
   const result = reading();
   assert.deepEqual(generateDeepProceduralReading(`  ${names[0]}  `, people[0], ` ${names[1]} `, people[1], 'Friends', 'Sweet', 72), result);
+});
+
+test('multi-variant templates and expanded topics produce diverse readings across pairs', () => {
+  const results = people.map((person, index) => reading(person, people[(index + 1) % people.length], 'Friends', 'Sweet', 72));
+  const firstSentence = text => text.replace(/^\[[^\]]+\]\n/u, '').split('။')[0].trim();
+  assert.ok(new Set(results.map(result => firstSentence(result.tomo_deep_reading_p1))).size >= 3);
+  assert.ok(new Set(results.map(result => firstSentence(result.tomo_dynamic_insight))).size >= 3);
+  assert.ok(new Set(results.map(result => firstSentence(result.tomo_secret_advice))).size >= 3);
+  assert.ok(new Set(results.map(result => result.relationship_title)).size >= 18);
+  assert.ok(new Set(results.map(result => result.tomo_secret_advice)).size >= 18);
+  assert.ok(new Set(results.flatMap(result => result.tomo_strengths)).size >= 12);
+  assert.ok(new Set(results.flatMap(result => result.tomo_challenges)).size >= 12);
+  assert.ok(new Set(results.map(result => JSON.stringify(result.tomo_strengths))).size >= 20);
+  assert.ok(new Set(results.map(result => JSON.stringify(result.tomo_challenges))).size >= 20);
 });

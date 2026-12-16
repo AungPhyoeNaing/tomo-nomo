@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:nomo": "vite --mode nomo-lan --strictPort",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "test": "node --test",

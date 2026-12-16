@@ -1,0 +1,7 @@
+Generated using the built-in image_gen tool.
+
+Use case: ads-marketing, text-localization edit. Update ONLY the bottom promotional wording of this Tomo TikTok cover to more memorable copy and a strong slogan. Preserve Tomo's exact character, pose, facial expression, flame shape, headset, emblem, cosmic plum backdrop, orbit, hearts, lighting and the existing top "Meet Tomo" title. Keep the beautiful premium 3D style and full portrait 9:16 format.
+Remove the old bottom "Connection stories" and "Friends + Couples" entirely. Replace them with the slogan in two centered lines, verbatim:
+"Every connection"
+"has a story."
+Use beautiful bold cream rounded lettering, a little smaller than the previous oversized single-line caption, easy to read at thumbnail size, generous left/right margins. Below the slogan, retain the coral glowing pill but change its text to exactly "Discover yours." in cream. Let the slogan and pill sit comfortably with clean vertical spacing in the lower part of the poster, keep at least 7% bottom margin. If necessary slightly reduce mascot scale without changing his identity to make the bottom copy breathe. All text must be spelled perfectly. Text visible in final: "Meet", "Tomo", "Every connection", "has a story.", "Discover yours." No other text, characters, watermarks or logos.

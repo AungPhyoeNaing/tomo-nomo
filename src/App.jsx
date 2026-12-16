@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import HeroSection from './components/HeroSection';
 import InputSection from './components/InputSection';
 import MatchResult from './components/MatchResult';
 import TomoPortrait from './components/TomoPortrait';
-import ReadingLoading from './components/ReadingLoading';
+import ReadingLoading, { MAGIC_FRAMES } from './components/ReadingLoading';
 import NomoComingSoon from './components/NomoComingSoon';
 import { calculateSecretMetrics, calculateAlgorithmicScore } from './utils/astrology';
 import { generateDeepProceduralReading } from './utils/gemini';
@@ -23,7 +23,12 @@ import './experience-controls.css';
 import './tomo-illustrations.css';
 import './tomo-setup.css';
 import './tomo-motion.css';
+import './tomo-light.css';
+import './tomo-depth.css';
 
+const LocalNomo = import.meta.env.DEV && import.meta.env.MODE === 'nomo-lan'
+  ? lazy(() => import('./nomo/App.jsx'))
+  : null;
 
 function TomoApp() {
   const [theme, setTheme] = useState('light');
@@ -33,6 +38,7 @@ function TomoApp() {
   const [relType, setRelType] = useState('Friends');
   const [mood, setMood] = useState('Sweet');
   const [loading, setLoading] = useState(false);
+  const [isBuiltInLoading, setIsBuiltInLoading] = useState(false);
   const [inputError, setInputError] = useState('');
   const [toastMessage, setToastMessage] = useState('');
   const [aiRetryUntil, setAiRetryUntil] = useState(0);
@@ -70,13 +76,36 @@ function TomoApp() {
     ['tomo_gemini_keys', 'tomo_api_key', 'tomo_active_gemini_key', 'tomo_reading_model'].forEach(removeStorage);
   }, []);
 
+  // Preload calculating theater frames during idle time so the loading modal opens without flicker.
+  useEffect(() => {
+    let cancelled = false;
+    const warmFrames = () => {
+      if (cancelled) return;
+      MAGIC_FRAMES.forEach(src => {
+        const img = new Image();
+        img.src = src;
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(warmFrames, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+    const timer = setTimeout(warmFrames, 900);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, []);
+
   // Theme Init
   useEffect(() => {
     const savedTheme = readStorage('tomo_theme');
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      setTheme('dark');
-      document.body.classList.add('dark');
-    }
+    const isDark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    setTheme(isDark ? 'dark' : 'light');
+    document.body.classList.toggle('dark', isDark);
   }, []);
 
   useEffect(() => () => {
@@ -156,6 +185,7 @@ function TomoApp() {
     const requestId = ++requestIdRef.current;
     readingTriggerRef.current = document.activeElement;
     readingControllerRef.current = new AbortController();
+    setIsBuiltInLoading(useDemo);
     setLoading(true);
     const p1Secret = calculateSecretMetrics(firstName, p1Dob);
     const p2Secret = calculateSecretMetrics(secondName, p2Dob);
@@ -163,13 +193,14 @@ function TomoApp() {
     const inputs = { p1Name: firstName, p2Name: secondName, p1Dob, p2Dob, relType, mood };
 
     if (useDemo) {
+      const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 3600;
       demoTimerRef.current = setTimeout(() => {
         if (requestId !== requestIdRef.current) return;
         const tailoredReading = generateDeepProceduralReading(p1Name, p1Secret, p2Name, p2Secret, relType, mood, algorithmicScore);
         setResult(createReadingResult(tailoredReading, inputs, p1Secret, p2Secret));
         setLoading(false);
         requestAnimationFrame(() => jumpToPage('page-gauge'));
-      }, 0);
+      }, delayMs);
       return;
     }
 
@@ -221,7 +252,7 @@ function TomoApp() {
       </header>
       <nav inert={loading ? '' : undefined} className={`tomo-section-nav ${result ? 'has-results' : ''}`} aria-label="Reading sections">{sections.map(([id, label]) => <button type="button" key={id} onClick={() => jumpToPage(id)} aria-current={activePage === id ? 'location' : undefined}>{label}</button>)}</nav>
       {toastMessage && <div className="tomo-toast" role="status"><span>{toastMessage}</span><button type="button" onClick={() => setToastMessage('')} aria-label="Dismiss notification">×</button></div>}
-      {loading && <ReadingLoading onCancel={cancelReading} returnFocusRef={readingTriggerRef} />}
+      {loading && <ReadingLoading onCancel={cancelReading} returnFocusRef={readingTriggerRef} isBuiltIn={isBuiltInLoading} />}
       <main inert={loading ? '' : undefined} className="scroll-container tomo-main" onScroll={handleScroll} aria-busy={loading}>
         <HeroSection jumpToPage={jumpToPage} />
         <InputSection p1Name={p1Name} setP1Name={setP1Name} p1Dob={p1Dob} setP1Dob={setP1Dob} p2Name={p2Name} setP2Name={setP2Name} p2Dob={p2Dob} setP2Dob={setP2Dob} relType={relType} setRelType={setRelType} mood={mood} setMood={setMood} loading={loading} aiRetrySeconds={aiRetrySeconds} inputError={inputError} onCalculate={() => onCalculate(false)} onDemo={() => onCalculate(true)} />
@@ -238,10 +269,9 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<TomoApp />} />
-        {/* Temporary launch gate covers the lobby and every saved room URL. */}
-        <Route 
-          path="/nomo/*" 
-          element={<NomoComingSoon />}
+        <Route
+          path="/nomo/*"
+          element={LocalNomo ? <Suspense fallback={null}><LocalNomo /></Suspense> : <NomoComingSoon />}
         />
       </Routes>
     </BrowserRouter>

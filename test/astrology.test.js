@@ -129,12 +129,12 @@ describe('Astrology & Numerology Engine Tests', () => {
       const distTrine = getAngularDistance(0, 120);
       assert.equal(distTrine, 120);
       const aspectTrine = getAspectScore(distTrine);
-      assert.equal(aspectTrine.score, 74);
+      assert.equal(aspectTrine.score, 89);
 
       const distSquare = getAngularDistance(10, 100);
       assert.equal(distSquare, 90);
       const aspectSquare = getAspectScore(distSquare);
-      assert.equal(aspectSquare.score, 26);
+      assert.equal(aspectSquare.score, 53);
     });
   });
 
@@ -143,13 +143,13 @@ describe('Astrology & Numerology Engine Tests', () => {
       const tier95 = getScoreResonanceTier(95);
       assert.equal(tier95.tier, 'SYMBOLIC_ALIGNMENT');
 
-      const tier85 = getScoreResonanceTier(65);
+      const tier85 = getScoreResonanceTier(74);
       assert.equal(tier85.tier, 'SOME_ALIGNMENT');
 
-      const tier75 = getScoreResonanceTier(50);
+      const tier75 = getScoreResonanceTier(65);
       assert.equal(tier75.tier, 'MIXED_SYMBOLS');
 
-      const tier60 = getScoreResonanceTier(30);
+      const tier60 = getScoreResonanceTier(50);
       assert.equal(tier60.tier, 'CONTRASTING_SYMBOLS');
     });
 

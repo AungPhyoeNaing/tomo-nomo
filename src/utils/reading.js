@@ -86,8 +86,8 @@ export function validateBurmeseReading(data, { relType, names = [], expanded = f
   if (expanded) {
     if ([normalized.tomo_deep_reading_p1, normalized.tomo_deep_reading_p2].some(text => text.length < 1000) ||
         normalized.tomo_dynamic_insight.length < 750 || normalized.tomo_dynamic_insight.split(/\n\s*\n/u).length < 3 ||
-        normalized.tomo_secret_advice.length < 500 || normalized.tomo_secret_advice.split(/\n\s*\n/u).length < 2 ||
-        [...normalized.tomo_strengths, ...normalized.tomo_challenges].some(text => text.length < 180)) {
+        normalized.tomo_secret_advice.length < 360 || normalized.tomo_secret_advice.split(/\n\s*\n/u).length < 2 ||
+        [...normalized.tomo_strengths, ...normalized.tomo_challenges].some(text => text.length < 130)) {
       throw new Error('Reading quality check: expand every section with distinct examples and actions; use three insight paragraphs and two advice paragraphs.');
     }
     if (relType === 'Couple') {

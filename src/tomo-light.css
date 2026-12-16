@@ -1,0 +1,878 @@
+/* Sunlit Pop Arcade: vibrant, crisp-contrast daylight twin of Tomo's solar theme. */
+body:not(.dark) .tomo-experience {
+  --tomo-bg: #fff9f5;
+  --tomo-paper: #ffffff;
+  --tomo-ink: #1e1018;
+  --tomo-muted: #4b3140;
+  --tomo-accent: #c7350e;
+  --tomo-tint: #ffe4d1;
+  --tomo-line: #f0b090;
+  --tomo-lilac: #f4ecff;
+  --control-edge: #e05324;
+  --control-shadow: #ffb894;
+  --control-fill: #ffffff;
+  --control-soft: #fff2e6;
+  --aura-gold: #8c4508;
+  color-scheme: light;
+}
+
+/* Canvas, Scrollbar, Focus & Progress */
+body:not(.dark) .tomo-experience .tomo-main {
+  background-color: var(--tomo-bg);
+  background-image:
+    radial-gradient(ellipse at 12% 12%, #ff843830, transparent 44%),
+    radial-gradient(ellipse at 92% 52%, #e86ca826, transparent 46%),
+    radial-gradient(#d9582633 .9px, transparent 1px),
+    radial-gradient(#b5548224 1px, transparent 1.5px);
+}
+
+body:not(.dark) .tomo-experience .tomo-main::-webkit-scrollbar-track {
+  background: #fde9dc;
+}
+
+body:not(.dark) .tomo-experience .tomo-main::-webkit-scrollbar-thumb {
+  background: #e0602c;
+  border-radius: 8px;
+}
+
+body:not(.dark) .tomo-experience .tomo-scroll-progress {
+  background: #e64817;
+  box-shadow: 0 0 12px #e6481766;
+}
+
+body:not(.dark) .tomo-experience :is(button, a, input, select, summary):focus-visible {
+  outline-color: #c7350e;
+}
+
+/* Header, Brand & Floating Section Nav */
+body:not(.dark) .tomo-experience .tomo-header {
+  background: var(--tomo-bg);
+  border-bottom-color: #f2885c;
+}
+
+body:not(.dark) .tomo-experience .tomo-brand strong {
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-experience :is(.tomo-brand, .tomo-letter-heading) > .tomo-portrait {
+  background: #ffe6d4;
+  border-color: #e05324;
+  box-shadow: 0 3px 0 #ffb894, 0 0 0 2px #e0532433;
+}
+
+body:not(.dark) .tomo-experience .tomo-letter-heading > .tomo-portrait {
+  outline-color: #d96b8c;
+}
+
+body:not(.dark) .tomo-experience .tomo-nomo-link,
+body:not(.dark) .tomo-experience .tomo-section-kicker {
+  color: #c7350e;
+}
+
+body:not(.dark) .tomo-experience .tomo-header :is(.tomo-chip-3d, .tomo-icon-button, .tomo-settings-button) {
+  background: #ffffff;
+  border-color: #e0602c;
+  color: #1e1018;
+  box-shadow: 0 3px 0 #ffb894;
+}
+
+body:not(.dark) .tomo-experience .tomo-header .tomo-icon-button {
+  background: #fff1bf;
+  color: #9e3508;
+}
+
+body:not(.dark) .tomo-experience .tomo-header .tomo-settings-button {
+  background: #ffe8db;
+  border-color: #e0602c;
+}
+
+body:not(.dark) .tomo-experience .tomo-key-dot {
+  background: #c7350e;
+}
+
+body:not(.dark) .tomo-experience .tomo-key-dot.is-ready {
+  background: #149668;
+}
+
+/* Tomo Audio Controls (preserving .arcade-audio.is-nomo) */
+body:not(.dark) .tomo-experience .arcade-audio {
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-experience .arcade-audio > button {
+  background: #ffffff;
+  border-color: #e0602c;
+  color: #1e1018;
+  box-shadow: 0 3px 0 #ffb894;
+}
+
+body:not(.dark) .tomo-experience .arcade-audio .arcade-volume-popover {
+  background: #ffffff !important;
+  color: #1e1018 !important;
+  border: 2px solid #e05324 !important;
+  box-shadow: 0 10px 28px #4a1e1428 !important;
+}
+
+body:not(.dark) .tomo-experience .arcade-audio .arcade-volume-popover button {
+  background: #fff2e6;
+  border-color: #e0602c;
+  color: #9e2c0a;
+  font-weight: 700;
+}
+
+body:not(.dark) .tomo-experience .arcade-audio .arcade-volume-popover input[type=range] {
+  accent-color: #d63c15;
+}
+
+body:not(.dark) .tomo-experience .arcade-audio .arcade-volume-popover input[type=range]::-webkit-slider-thumb {
+  border-color: #8f1c24;
+  background: #ffb240;
+}
+
+body:not(.dark) .tomo-experience .tomo-section-nav {
+  background: #ffffff;
+  border-color: #e0602c;
+  box-shadow: 0 3px 0 #ffb894;
+}
+
+body:not(.dark) .tomo-experience .tomo-section-nav button {
+  color: #4b3140;
+  font-weight: 700;
+}
+
+body:not(.dark) .tomo-experience .tomo-section-nav button[aria-current] {
+  background: #cf3612;
+  color: #ffffff;
+}
+
+/* Hero & Arcade Machine */
+body:not(.dark) .tomo-experience .arcade-welcome {
+  color: #a83410;
+  font-weight: 700;
+}
+
+body:not(.dark) .tomo-experience .arcade-online {
+  background: #ff4f1f;
+  box-shadow: 0 0 0 3px #ff4f1f26, 0 0 10px #ff4f1f66;
+}
+
+body:not(.dark) .tomo-experience .arcade-hero h1 {
+  color: #1e1018;
+  text-shadow: 0 3px 0 #ffd2b8;
+}
+
+body:not(.dark) .tomo-experience .arcade-intro {
+  color: #4b3140;
+  font-weight: 600;
+}
+
+body:not(.dark) .tomo-experience .arcade-machine {
+  background: var(--tomo-paper);
+  border-color: #d9481c;
+  box-shadow: 0 6px 0 #ffaa82, 0 10px 0 #ffd9c4, 0 22px 42px #d9481c1a;
+}
+
+body:not(.dark) .tomo-experience .arcade-machine-top {
+  background: linear-gradient(90deg, #cf3414, #d63e18, #c9244d);
+  color: #ffffff;
+  border-bottom-color: #a62412;
+}
+
+body:not(.dark) .tomo-experience .arcade-machine-top > span:last-child {
+  color: #ffe066;
+}
+
+body:not(.dark) .tomo-experience .arcade-machine-top i {
+  background: #b8ff70;
+  border-color: #ecffd4;
+  box-shadow: 0 0 8px #b8ff7088;
+}
+
+/* TomoStage (Solar & Ice worlds) */
+body:not(.dark) .tomo-experience .tomo-stage {
+  --stage-edge: #d9481c;
+  --stage-ink: #1e1018;
+  --stage-deep: #ffffff;
+  --stage-glow: #ffad5c;
+  background: radial-gradient(circle at 50% 48%, #ffbd66 0%, #ffdfb5 48%, #ffc8aa 100%);
+  border-bottom-color: var(--stage-edge);
+  color: var(--stage-ink);
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-chart {
+  opacity: .34;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-stars {
+  fill: #d93b18;
+  opacity: .6;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-halo {
+  background: radial-gradient(circle, #ffe49c, #ff9957 75%);
+  opacity: .85;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-mascot {
+  filter: drop-shadow(0 8px 6px #7a2c1438);
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-mascot video {
+  box-shadow: 0 0 0 4px #ffffffd9, 0 12px 28px #a8391844;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-ticket,
+body:not(.dark) .tomo-experience .tomo-stage-name {
+  border-color: var(--stage-edge);
+  color: var(--stage-ink);
+  font-weight: 700;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage-speech > span {
+  border-color: var(--stage-edge);
+  color: var(--stage-ink);
+  box-shadow: 0 3px 0 #c9502638;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage[data-world="ice"] {
+  --stage-edge: #0e7c7b;
+  --stage-ink: #0d3036;
+  --stage-deep: #ffffff;
+  --stage-glow: #6de3d5;
+  background: radial-gradient(circle at 50% 48%, #8cf0e1 0%, #ccf9f1 48%, #a2e8e2 100%);
+}
+
+body:not(.dark) .tomo-experience .tomo-stage[data-world="ice"] .tomo-stage-stars {
+  fill: #0c6e6d;
+  opacity: .55;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage[data-world="ice"] .tomo-stage-halo {
+  background: radial-gradient(circle, #e2fff8, #63dbcb 75%);
+  opacity: .85;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage[data-world="ice"] .tomo-stage-mascot {
+  filter: drop-shadow(0 8px 6px #0c4d5233);
+}
+
+body:not(.dark) .tomo-experience .tomo-stage[data-world="ice"] .tomo-stage-mascot video {
+  box-shadow: 0 0 0 4px #ffffffd9, 0 12px 28px #0d5e6338;
+}
+
+body:not(.dark) .tomo-experience .tomo-stage[data-world="ice"] .tomo-stage-speech > span {
+  box-shadow: 0 3px 0 #0e7c7b33;
+}
+
+/* Arcade Control Deck & Mode Picker */
+body:not(.dark) .tomo-experience .arcade-control-deck {
+  background: var(--tomo-paper);
+}
+
+body:not(.dark) .tomo-experience .arcade-mode:not(.nomo-mode) {
+  background: #ffffff;
+  border-color: #f29a76;
+  color: #1e1018;
+  box-shadow: 0 3px 0 #ffc7ad;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.mode-active:not(.nomo-mode) {
+  background: linear-gradient(135deg, #fff1e6, #ffe3ee);
+  border-color: #e0461b;
+  color: #1e1018;
+  box-shadow: 0 3px 0 #e0461b;
+}
+
+body:not(.dark) .tomo-experience .mode-icon {
+  background: #fff0e6;
+  border-color: #f29a76;
+  color: #d63c15;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.mode-active:not(.nomo-mode) .mode-icon {
+  background: #d63c15;
+  border-color: #b52e0d;
+  color: #ffffff;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.nomo-mode {
+  background: #f5fffe;
+  border-color: #5bc2ba;
+  color: #0d3036;
+  box-shadow: 0 3px 0 #a3e3dc;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.nomo-mode.mode-active {
+  background: linear-gradient(135deg, #d8fcf4, #c6f3ff);
+  border-color: #0d827d;
+  color: #0d3036;
+  box-shadow: 0 3px 0 #0d827d;
+}
+
+body:not(.dark) .tomo-experience .nomo-mode .mode-icon {
+  background: #e6fffa;
+  border-color: #5bc2ba;
+  color: #0d827d;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.nomo-mode.mode-active .mode-icon {
+  background: #0d827d;
+  border-color: #095e5a;
+  color: #ffffff;
+}
+
+body:not(.dark) .tomo-experience .mode-active .mode-light {
+  background: #e0461b;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1.5px #e0461b, 0 0 8px #e0461b66;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.nomo-mode.mode-active .mode-light {
+  background: #0d827d;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1.5px #0d827d, 0 0 8px #0d827d66;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode small {
+  color: #4b3140;
+  font-weight: 600;
+}
+
+body:not(.dark) .tomo-experience .arcade-mode.nomo-mode small {
+  color: #1c4c54;
+}
+
+/* Primary & Secondary Buttons */
+body:not(.dark) .tomo-experience .tomo-primary {
+  color: #ffffff;
+  text-shadow: 0 1px 0 #8a1924;
+}
+
+body:not(.dark) .tomo-experience .tomo-primary::before {
+  background: linear-gradient(120deg, #d63c15, #c9244d);
+  box-shadow: inset 0 3px 0 #ffbe7d, inset 0 -7px 0 #8f1c24, inset 3px 0 0 #f28a5e, inset -3px 0 0 #eb6e8a;
+}
+
+body:not(.dark) .tomo-experience .tomo-text-button,
+body:not(.dark) .tomo-experience .tomo-outline-button {
+  background: #ffffff;
+  border-color: #e0602c;
+  color: #9e2c0a;
+  box-shadow: 0 3px 0 #ffb894;
+}
+
+body:not(.dark) .tomo-experience .tomo-text-button:hover,
+body:not(.dark) .tomo-experience .tomo-outline-button:hover {
+  background: #ffe8d9;
+}
+
+/* Duo Setup Form */
+body:not(.dark) .tomo-experience .tomo-reading-form {
+  background: var(--tomo-paper);
+  border-color: #d9481c;
+  box-shadow: 0 7px 0 #ffaa82, 0 0 0 5px #ff5a2614;
+}
+
+body:not(.dark) .tomo-experience .arcade-form-bar {
+  background: linear-gradient(90deg, #cf3414, #d63e18, #c9244d);
+  border-bottom: 3px double #ffd18a;
+  color: #ffffff;
+}
+
+body:not(.dark) .tomo-experience .arcade-form-bar b {
+  color: #ffe066;
+}
+
+body:not(.dark) .tomo-experience .arcade-ready-meter i {
+  background: #8f2214;
+  border-color: #ffb894;
+}
+
+body:not(.dark) .tomo-experience .arcade-ready-meter i.is-ready {
+  background: #b8ff70;
+  border-color: #ecffd4;
+  box-shadow: 0 0 8px #b8ff7088;
+}
+
+body:not(.dark) .tomo-experience .tomo-people {
+  background: #ffffff;
+  border: 2px solid #e87848;
+  box-shadow: 0 5px 0 #ffc2a3;
+}
+
+body:not(.dark) .tomo-experience .tomo-player-card {
+  --player-accent: #c7350e;
+  --player-badge: #ffe6d4;
+  background: linear-gradient(135deg, #ff843818, transparent 65%);
+}
+
+body:not(.dark) .tomo-experience .tomo-player-card + .tomo-player-card {
+  --player-accent: #6830c2;
+  --player-badge: #ebe0ff;
+  background: #f9f3ff;
+}
+
+body:not(.dark) .tomo-experience .tomo-player-fields input {
+  color-scheme: light;
+  background: #ffffff;
+  color: #1e1018;
+  font-weight: 600;
+  border-color: #de9678;
+}
+
+body:not(.dark) .tomo-experience .tomo-player-fields input::placeholder {
+  color: #5e4252;
+  opacity: 0.85;
+}
+
+/* Duo Type Choices (Friends & Couple) */
+body:not(.dark) .tomo-experience .tomo-choice[data-connection=friends] {
+  --connection-accent: #d9480f;
+  --connection-fill: #ffe0bd;
+  --connection-deep: #fff8f0;
+  --connection-bright: #241006;
+  --connection-glow: #ff7b2430;
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection=couple] {
+  --connection-accent: #d42458;
+  --connection-fill: #ffd4e3;
+  --connection-deep: #fff4f8;
+  --connection-bright: #2b0916;
+  --connection-glow: #e8386d2e;
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection] {
+  background: var(--connection-deep);
+  border-color: color-mix(in srgb, var(--connection-accent) 48%, #f0b89e);
+  color: var(--connection-bright);
+  box-shadow: 0 4px 0 #ffc7ad;
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection] .tomo-choice-icon {
+  background: #ffffff;
+  color: var(--connection-accent);
+  border-color: color-mix(in srgb, var(--connection-accent) 52%, #f0b89e);
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection] .tomo-choice-check {
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--connection-accent) 52%, #f0b89e);
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection] small {
+  color: color-mix(in srgb, var(--connection-bright) 82%, #4b3140);
+  font-weight: 600;
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection]:hover:not(:disabled) {
+  border-color: var(--connection-accent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--connection-accent) 55%, #ffc7ad), 0 0 14px var(--connection-glow);
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection].is-selected {
+  background: linear-gradient(110deg, var(--connection-fill), var(--connection-deep));
+  border-color: var(--connection-accent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--connection-accent) 65%, #ffc7ad), 0 0 16px var(--connection-glow);
+}
+
+body:not(.dark) .tomo-experience .tomo-choice[data-connection].is-selected .tomo-choice-icon,
+body:not(.dark) .tomo-experience .tomo-choice[data-connection].is-selected .tomo-choice-check {
+  background: var(--connection-accent);
+  color: #ffffff;
+  border-color: var(--connection-accent);
+}
+
+/* Vibe Deck Stickers */
+body:not(.dark) .tomo-experience .tomo-vibe-card {
+  --vibe-ink: #3b0b1f;
+  --vibe-edge: #e03a75;
+  --vibe-back: #ffd4e6;
+  border-color: color-mix(in srgb, var(--vibe-edge) 55%, #f5b8ce);
+  background: radial-gradient(circle at 50% 28%, var(--vibe-back), #fffafc 74%);
+  color: var(--vibe-ink);
+  box-shadow: 0 3px 0 #f5a6c3;
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-card[data-vibe="playful"] {
+  --vibe-ink: #3d2003;
+  --vibe-edge: #de7e0b;
+  --vibe-back: #ffe49e;
+  background: radial-gradient(circle at 50% 28%, var(--vibe-back), #fffdf2 74%);
+  box-shadow: 0 3px 0 #f5c878;
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-card[data-vibe="mystic"] {
+  --vibe-ink: #230e4a;
+  --vibe-edge: #7342db;
+  --vibe-back: #e5d4ff;
+  background: radial-gradient(circle at 50% 28%, var(--vibe-back), #faf7ff 74%);
+  box-shadow: 0 3px 0 #c5a8f5;
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-card[aria-pressed="true"] {
+  border-color: var(--vibe-edge);
+  box-shadow: 0 3px 0 var(--vibe-edge), inset 0 0 0 1px var(--vibe-edge);
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-card:hover:not(:disabled) {
+  border-color: var(--vibe-edge);
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-card:focus-visible {
+  outline-color: var(--vibe-edge);
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-art {
+  filter: drop-shadow(0 3px 0 #4a1e1424);
+}
+
+body:not(.dark) .tomo-experience .tomo-vibe-check {
+  background: var(--vibe-edge);
+  color: #ffffff;
+}
+
+body:not(.dark) .tomo-experience .tomo-form-footer {
+  background: var(--control-soft);
+  border-color: #e0602c;
+  background-image: radial-gradient(#d9481c1a .8px, transparent 1px);
+}
+
+/* Explicit Light Mode Readability Across Body, Burmese Copy & Labels */
+body:not(.dark) .tomo-experience :is(
+  .tomo-reading-text,
+  .tomo-growth-grid li,
+  .tomo-score-explanation,
+  .tomo-metric-reasons,
+  .tomo-match-story h3,
+  .arcade-start-row p strong,
+  .tomo-form-footer p,
+  .tomo-stage-name
+) {
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-experience :is(
+  .arcade-start-row p > span,
+  .tomo-vibe-card small,
+  .tomo-form-footer small,
+  .tomo-profile-tabs small,
+  .tomo-reading-origin p,
+  .tomo-hero-description
+) {
+  color: #4b3140;
+  font-weight: 600;
+}
+
+body:not(.dark) .tomo-experience .tomo-reading-text h3 {
+  color: #c7350e;
+}
+
+/* Notifications & Errors */
+body:not(.dark) .tomo-experience .tomo-toast,
+body:not(.dark) .tomo-experience .tomo-form-error {
+  background: #fff2c2;
+  border-color: #d9820b;
+  color: #3d2104;
+  box-shadow: 0 3px 0 #f2c979;
+}
+
+body:not(.dark) .tomo-experience .tomo-form-error {
+  box-shadow: none;
+}
+
+body:not(.dark) .tomo-experience .tomo-toast button {
+  border-color: #c97d18;
+  color: #3d2104;
+}
+
+/* Match Results, Score Ring & Metrics */
+body:not(.dark) .tomo-experience .tomo-reading-tags span {
+  background: #ffe48c;
+  border-color: #d4800b;
+  color: #422100;
+  box-shadow: 0 2px 0 #f0c25d;
+}
+
+body:not(.dark) .tomo-experience .tomo-reading-tags span + span {
+  background: #e8d6ff;
+  border-color: #7a45d4;
+  color: #2a1057;
+  box-shadow: 0 2px 0 #c5a8f5;
+}
+
+body:not(.dark) .tomo-experience .tomo-reading-origin {
+  background: #fff3e6;
+  border-color: #e89166;
+}
+
+body:not(.dark) .tomo-experience .tomo-reading-origin > span {
+  color: #b82e09;
+}
+
+body:not(.dark) .tomo-experience .tomo-match-summary,
+body:not(.dark) .tomo-experience .tomo-profiles {
+  background: var(--tomo-paper);
+  border-color: #e0602c;
+  box-shadow: 0 6px 0 #ffb894;
+}
+
+body:not(.dark) .tomo-experience .tomo-match-summary {
+  background-image: radial-gradient(ellipse at 0 50%, #ff84381f, transparent 52%);
+}
+
+body:not(.dark) .tomo-experience .tomo-match-summary .tomo-score-ring {
+  background: radial-gradient(circle at 50% 58%, #ffffff, #ffe0b8 78%);
+  border-color: #e0461b;
+  box-shadow: 0 0 0 5px #ffd199, 0 0 30px #ff78282c;
+}
+
+body:not(.dark) .tomo-experience .tomo-score-ring strong {
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-experience .tomo-score-ring > div > span {
+  color: #4b3140;
+  font-weight: 700;
+}
+
+body:not(.dark) .tomo-experience .tomo-score-ring .tomo-score-dial .score-ticks {
+  stroke: #d95d26;
+}
+
+body:not(.dark) .tomo-experience .tomo-score-ring .tomo-score-dial .score-track {
+  stroke: #e0602c38;
+}
+
+body:not(.dark) .tomo-experience .tomo-score-ring .tomo-score-dial .score-value {
+  stroke: #e0461b;
+}
+
+body:not(.dark) .tomo-experience .tomo-score-ring .tomo-score-dial .score-star {
+  fill: #e0461b;
+}
+
+body:not(.dark) .tomo-experience .tomo-match-summary[data-score-revealed] .tomo-score-ring::after {
+  border-color: #e0461b;
+}
+
+body:not(.dark) .tomo-experience .tomo-metrics {
+  background: var(--tomo-paper);
+  border-color: #e88e64;
+}
+
+body:not(.dark) .tomo-experience .tomo-metrics summary {
+  color: #c7350e;
+}
+
+body:not(.dark) .tomo-experience .tomo-metric-track {
+  background: #f7eae0;
+  border-color: #e6a98a;
+}
+
+body:not(.dark) .tomo-experience .tomo-metric-track > div {
+  background: #f04c1f;
+  border-color: #b82e09;
+}
+
+body:not(.dark) .tomo-experience .tomo-metric-grid > div:nth-child(2n) .tomo-metric-track > div {
+  background: #de2e6e;
+  border-color: #a3184a;
+}
+
+body:not(.dark) .tomo-experience .tomo-metric-grid > div:nth-child(3n) .tomo-metric-track > div {
+  background: #149668;
+  border-color: #0b6b48;
+}
+
+/* Profiles, Growth Grid & Tomo Letter */
+body:not(.dark) .tomo-experience .tomo-profile-tabs {
+  background: #fff3e8;
+  border-color: #e88e64;
+}
+
+body:not(.dark) .tomo-experience .tomo-profile-tabs button {
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-experience .tomo-profile-tabs button[aria-selected=true] {
+  background: #ffdfc7;
+  border-color: #e0461b;
+}
+
+body:not(.dark) .tomo-experience .tomo-profile-tabs button:nth-child(2)[aria-selected=true] {
+  background: #ebe0ff;
+  border-bottom-color: #7342db;
+}
+
+body:not(.dark) .tomo-experience .tomo-chart-notes {
+  color: #4b3140;
+}
+
+body:not(.dark) .tomo-experience .tomo-chart-notes strong {
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-experience .tomo-growth-grid > div,
+body:not(.dark) .tomo-experience .tomo-growth-grid > section {
+  background: #ffffff;
+  border: 2px solid #f04c37;
+  border-top-width: 5px;
+  border-radius: 28px 4px 28px 4px;
+  padding: 23px;
+  box-shadow: 0 5px 0 #ffbfb5;
+}
+
+body:not(.dark) .tomo-experience .tomo-growth-grid > div:nth-child(2),
+body:not(.dark) .tomo-experience .tomo-growth-grid > section:nth-child(2) {
+  background: #fffdf0;
+  border-color: #e0910f;
+  box-shadow: 0 5px 0 #f5d584;
+}
+
+body:not(.dark) .tomo-experience .tomo-letter {
+  background: linear-gradient(155deg, #fff5fa, #f3ebff);
+  border-color: #c93b78;
+  box-shadow: 0 5px 0 #eba8c5;
+}
+
+body:not(.dark) .tomo-experience .tomo-letter-heading > span {
+  background: #ffd9ea;
+  border-color: #c93b78;
+  color: #c22164;
+}
+
+body:not(.dark) .tomo-experience .tomo-letter-signature {
+  color: #b8255f;
+}
+
+/* Loading Modal */
+body:not(.dark) .tomo-experience .tomo-loading {
+  background: #3a160c66;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-panel.tomo-letter-loading {
+  background: radial-gradient(circle at 50% 20%, #ffe9cf 0%, #fff7ed 48%, #ffffff 100%);
+  border-color: #e0461b;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-bar {
+  background: linear-gradient(90deg, #cf3414, #e0461b, #c9244d);
+  color: #ffffff;
+  border-bottom: 3px double #ffd18a;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-bar-title i {
+  background: #b8ff70;
+  border-color: #ecffd4;
+  box-shadow: 0 0 8px #b8ff7088;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-bar-tag {
+  color: #ffe066;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-body {
+  background-image: radial-gradient(#e0461b18 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-halo {
+  background: radial-gradient(circle, #ff8a4c5e 0%, #ffd1664d 46%, transparent 72%);
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-orbit {
+  border-color: #e0461b5e;
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-orbit::before {
+  background: #ffaa2b;
+  box-shadow: 0 0 8px #ffaa2b99;
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-orbit::after {
+  background: #e0461b;
+  box-shadow: 0 0 8px #e0461b88;
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-stage {
+  border-color: #e0461b;
+  background: radial-gradient(circle at 50% 62%, #ffcf9b, #ffe8cf 75%);
+  box-shadow: inset 0 0 0 2px #fff8e688, 0 0 0 6px #ffd4b0, 0 8px 0 #e8845a, 0 18px 36px #e0461b38;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-accent,
+body:not(.dark) .tomo-experience .tomo-reassurance-star {
+  color: #e0461b;
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-meter {
+  background: #ffe7d1;
+  border-color: #f09e75;
+  box-shadow: inset 0 2px 4px #b84a1e29;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-charm {
+  background: #fff3e4;
+  border-color: #f5b992;
+  color: #361712;
+  box-shadow: inset 0 2px 4px #cf562814;
+}
+
+body:not(.dark) .tomo-experience .tomo-loading-reassurance {
+  color: #6b3424;
+  opacity: 1;
+}
+
+body:not(.dark) .tomo-experience .tomo-magic-spark {
+  text-shadow: 0 2px 6px #e0461b2e;
+}
+
+/* Card Preview Dialog */
+body:not(.dark) .tomo-card-dialog {
+  color-scheme: light;
+  background: #ffffff;
+  color: #1e1018;
+  border-color: #d9481c;
+  box-shadow: 0 20px 60px #3d160e40;
+}
+
+body:not(.dark) .tomo-card-dialog::backdrop {
+  background: #240f0a78;
+}
+
+body:not(.dark) .tomo-card-dialog header p {
+  color: #9e2c0a;
+  font-weight: 600;
+}
+
+body:not(.dark) .tomo-card-dialog header button {
+  border-color: #e0602c;
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-card-dialog .tomo-card-image {
+  background: #fff2e6;
+  border-color: #f0b090;
+}
+
+body:not(.dark) .tomo-card-dialog footer button {
+  border-color: #e0602c;
+  background: #fff4ea;
+  color: #1e1018;
+}
+
+body:not(.dark) .tomo-card-dialog footer .card-download {
+  background: #d63c15;
+  color: #ffffff;
+  border-color: #8f1c24;
+}
+
+body:not(.dark) .tomo-card-dialog footer p {
+  color: #4b3140;
+  font-weight: 600;
+}
+
+body:not(.dark) .tomo-card-dialog :is(button, a):focus-visible {
+  outline-color: #c7350e;
+}

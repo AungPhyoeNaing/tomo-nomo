@@ -34,15 +34,23 @@ export function validateBurmeseReading(data, { relType, names = [], expanded = f
   const normalized = validateReading(data, data.chemistry_score);
   for (const key of ['tomo_deep_reading_p1', 'tomo_deep_reading_p2']) {
     const profile = normalized[key].replace(/\r\n?/g, '\n');
-    const headings = Array.from(profile.matchAll(/\[([^\]\n]{1,100})\]/gu));
-    // Models vary whitespace around headings and dialogue. Canonicalize a
-    // complete four-section profile locally; never spend another API call
-    // repairing harmless formatting or discard otherwise valid long content.
+    const headings = Array.from(profile.matchAll(/(?:(?:^|\n)[ \t]*(?:[-*+]|\d+\.)?[ \t]*[*#_` \t]*|[*#_`]+)?\[([^\]\n]{1,100})\](?:[ \t]*(?:[*#_`]+|:(?=\s|$)))*/gu));
+    // Models vary whitespace or add harmless heading wrappers around headings
+    // and dialogue. Canonicalize a complete four-section profile locally; never
+    // spend another API call repairing harmless formatting or discard valid content.
     if (headings.length === 4 && !profile.slice(0, headings[0].index).trim()) {
       normalized[key] = headings.map((heading, index) => {
         const body = profile.slice(heading.index + heading[0].length, headings[index + 1]?.index ?? profile.length).trim().replace(/\n\s*\n/gu, '\n');
         return `[${heading[1]}]\n${body}`;
       }).join('\n\n');
+    }
+  }
+  for (const [key, minParagraphs] of [['tomo_dynamic_insight', 3], ['tomo_secret_advice', 2]]) {
+    const text = normalized[key].replace(/\r\n?/g, '\n');
+    normalized[key] = text;
+    if (text.split(/\n\s*\n/u).length < minParagraphs) {
+      const lines = text.split(/\n+/u).map(part => part.trim()).filter(Boolean);
+      if (lines.length >= minParagraphs) normalized[key] = lines.join('\n\n');
     }
   }
   if (normalized.relationship_title.length > 220) throw new Error('Reading quality check: shorten the Burmese title.');
@@ -84,14 +92,14 @@ export function validateBurmeseReading(data, { relType, names = [], expanded = f
     }
   }
   if (expanded) {
-    if ([normalized.tomo_deep_reading_p1, normalized.tomo_deep_reading_p2].some(text => text.length < 1000) ||
-        normalized.tomo_dynamic_insight.length < 750 || normalized.tomo_dynamic_insight.split(/\n\s*\n/u).length < 3 ||
-        normalized.tomo_secret_advice.length < 360 || normalized.tomo_secret_advice.split(/\n\s*\n/u).length < 2 ||
-        [...normalized.tomo_strengths, ...normalized.tomo_challenges].some(text => text.length < 130)) {
+    if ([normalized.tomo_deep_reading_p1, normalized.tomo_deep_reading_p2].some(text => text.length < 600) ||
+        normalized.tomo_dynamic_insight.length < 420 || normalized.tomo_dynamic_insight.split(/\n\s*\n/u).length < 3 ||
+        normalized.tomo_secret_advice.length < 240 || normalized.tomo_secret_advice.split(/\n\s*\n/u).length < 2 ||
+        [...normalized.tomo_strengths, ...normalized.tomo_challenges].some(text => text.length < 80)) {
       throw new Error('Reading quality check: expand every section with distinct examples and actions; use three insight paragraphs and two advice paragraphs.');
     }
     if (relType === 'Couple') {
-      const romanticContext = /ချစ်သူ|အချစ်|ချစ်ခြင်း|ချစ်ရသူ|ရင်ခုန်|ရည်းစား|ရိုမန်တစ်/u;
+      const romanticContext = /ချစ်သူ|အချစ်|ချစ်ခြင်း|ချစ်ရသူ|ရင်ခုန်|ရည်းစား|ရိုမန်တစ်|စုံတွဲ|ဒိတ်/u;
       let sharedStory = [normalized.relationship_title, normalized.tomo_dynamic_insight, normalized.tomo_secret_advice].join(' ');
       for (const name of names) if (name) sharedStory = sharedStory.split(name).join('');
       if (!romanticContext.test(sharedStory)) {

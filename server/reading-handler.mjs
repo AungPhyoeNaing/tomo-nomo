@@ -5,6 +5,9 @@ import { isValidBirthDate, normalizePersonName } from '../src/utils/reading.js';
 import { DEFAULT_TOMO_MODEL, TOMO_PROMPT_VERSION } from '../src/utils/tomoPrompt.js';
 import { READING_TIMEOUT_MS, READING_MAX_REQUESTS, READING_MAX_CONCURRENT, READING_REQUESTS_PER_MINUTE } from '../src/utils/readingPolicy.js';
 
+const SERVER_CACHE_MAX = 64;
+const SERVER_CACHE_TTL_MS = 60 * 60 * 1000;
+
 // These bounds are per running instance. Google project quotas remain the hard
 // upstream limit; serverless instances do not share this memory.
 export function createReadingHandler({ env = process.env, read = fetchTomoDestinyReading, now = Date.now } = {}) {
@@ -82,10 +85,16 @@ export function createReadingHandler({ env = process.env, read = fetchTomoDestin
     for (const [id, until] of visitors) if (until <= time) visitors.delete(id);
     for (const [id, burst] of ipBursts) if (burst.until <= time) ipBursts.delete(id);
     for (const [id, entry] of cache) if (entry.expiresAt <= time) cache.delete(id);
-    const cacheKey = createHash('sha256').update(JSON.stringify([env.GEMINI_API_KEY.trim(), TOMO_PROMPT_VERSION, DEFAULT_TOMO_MODEL, p1Name, p1Dob, p2Name, p2Dob, relType, mood])).digest('hex');
+    const thinkingLevel = ['minimal', 'low'].includes(env.TOMO_AI_THINKING_LEVEL) ? env.TOMO_AI_THINKING_LEVEL : undefined;
+    const cacheKey = createHash('sha256').update(JSON.stringify([env.GEMINI_API_KEY.trim(), TOMO_PROMPT_VERSION, DEFAULT_TOMO_MODEL, ...(thinkingLevel ? [thinkingLevel] : []), p1Name, p1Dob, p2Name, p2Dob, relType, mood])).digest('hex');
     // Serving a cached result or joining an identical request consumes no
     // additional Gemini call, so do it before any generation rate limits.
-    if (cache.has(cacheKey)) return sendResult(res, cache.get(cacheKey).result, true);
+    if (cache.has(cacheKey)) {
+      const entry = cache.get(cacheKey);
+      cache.delete(cacheKey);
+      cache.set(cacheKey, entry);
+      return sendResult(res, entry.result, true);
+    }
     if (pending.has(cacheKey)) return sendResult(res, await pending.get(cacheKey));
     if (providerLimitUntil > time) return sendError(res, 429, 'Google Gemini has reached its quota or rate limit. Please wait before trying AI again.', 'GEMINI_RATE_LIMIT', Math.ceil((providerLimitUntil - time) / 1000));
     // Only trust Vercel's platform-set forwarding header there. On the Node
@@ -112,7 +121,7 @@ export function createReadingHandler({ env = process.env, read = fetchTomoDestin
         const first = calculateSecretMetrics(p1Name, p1Dob), second = calculateSecretMetrics(p2Name, p2Dob);
         const score = calculateAlgorithmicScore(first, second, relType);
         const reading = await read(p1Name, first, p2Name, second, relType, mood, score, env.GEMINI_API_KEY.trim(),
-          { model: DEFAULT_TOMO_MODEL, timeoutMs: READING_TIMEOUT_MS, maxAttempts: 2, maxRequests: READING_MAX_REQUESTS, maxTransientRetries: 1, reserveRetry: () => {
+          { model: DEFAULT_TOMO_MODEL, useCache: false, ...(thinkingLevel ? { thinkingLevel } : {}), timeoutMs: READING_TIMEOUT_MS, maxAttempts: 2, maxRequests: READING_MAX_REQUESTS, maxTransientRetries: 1, reserveRetry: () => {
             const retryTime = now();
             if (providerLimitUntil > retryTime) return false;
             if (retryTime - minute.start >= 60000) minute = { start: retryTime, count: 0 };
@@ -142,8 +151,9 @@ export function createReadingHandler({ env = process.env, read = fetchTomoDestin
     try {
       const result = await work;
       if (result.reading) {
-        if (cache.size >= 8) cache.delete(cache.keys().next().value);
-        cache.set(cacheKey, { result, expiresAt: now() + 10 * 60 * 1000 });
+        if (cache.has(cacheKey)) cache.delete(cacheKey);
+        else if (cache.size >= SERVER_CACHE_MAX) cache.delete(cache.keys().next().value);
+        cache.set(cacheKey, { result, expiresAt: now() + SERVER_CACHE_TTL_MS });
       } else {
         // Release only this request's cooldown, not a newer request's entry.
         if (visitors.get(visitor) === time + 3000) visitors.delete(visitor);

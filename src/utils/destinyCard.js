@@ -1,4 +1,5 @@
 import { wrapCanvasText } from './canvasText.js';
+import { SCORE_BASELINE } from './pairScoring.js';
 
 const WIDTH = 1080;
 const CONTENT = 904;
@@ -76,7 +77,7 @@ export async function createTomoCard({ result, p1Name, p2Name, relType, mood, br
   text(String(score), 540, layout.scoreY + 8, 76, c.ink, 700, 'center');
   text('/100', 540, layout.scoreY + 50, 30, c.peach, 400, 'center');
   text('လိုက်ဖက်မှု ရမှတ်', 540, layout.scoreY + 143, 26, c.peach, 400, 'center');
-  text('50/100 = ဂိမ်းအလယ်အမှတ်', 540, layout.scoreY + 172, 20, c.muted, 400, 'center');
+  text(`${SCORE_BASELINE}/100 = ဂိမ်းအခြေခံအမှတ်`, 540, layout.scoreY + 172, 20, c.muted, 400, 'center');
   lines(layout.title.lines, layout.titleY + 38, 44, 62, c.peach, 540, 'center', 700);
 
   if (breakdown.length) {

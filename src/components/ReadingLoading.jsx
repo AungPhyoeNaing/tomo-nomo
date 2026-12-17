@@ -26,7 +26,7 @@ export default function ReadingLoading({ onCancel, returnFocusRef, isBuiltIn = f
   useEffect(() => {
     const previousFocus = returnFocusRef?.current || document.activeElement;
     panelRef.current?.focus();
-    const timer = setTimeout(() => setLongWait(true), 25000);
+    const timer = setTimeout(() => setLongWait(true), 15000);
     return () => {
       clearTimeout(timer);
       previousFocus?.focus({ preventScroll: true });
@@ -103,7 +103,7 @@ export default function ReadingLoading({ onCancel, returnFocusRef, isBuiltIn = f
               ? 'Conjuring your duo’s story…'
               : longWait
                 ? 'Still conjuring your story. You can keep waiting or cancel.'
-                : 'This may take a minute.'}
+                : 'Usually ready in a few seconds.'}
           </p>
           <button ref={cancelRef} type="button" className="tomo-outline-button tomo-cancel-reading" onClick={onCancel}>Cancel reading</button>
         </div>

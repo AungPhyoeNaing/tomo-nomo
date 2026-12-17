@@ -8,7 +8,7 @@ import ReadingLoading, { MAGIC_FRAMES } from './components/ReadingLoading';
 import NomoComingSoon from './components/NomoComingSoon';
 import { calculateSecretMetrics, calculateAlgorithmicScore } from './utils/astrology';
 import { generateDeepProceduralReading } from './utils/gemini';
-import { requestTomoReading } from './utils/readingClient';
+import { requestTomoReading, getCachedTomoReading } from './utils/readingClient';
 import { createReadingResult, isValidBirthDate, normalizePersonName } from './utils/reading';
 import { readStorage, writeStorage, removeStorage } from './utils/storage';
 
@@ -182,18 +182,29 @@ function TomoApp() {
     setInputError('');
     void audioManager.primeEffects();
 
-    const requestId = ++requestIdRef.current;
-    readingTriggerRef.current = document.activeElement;
-    readingControllerRef.current = new AbortController();
-    setIsBuiltInLoading(useDemo);
-    setLoading(true);
     const p1Secret = calculateSecretMetrics(firstName, p1Dob);
     const p2Secret = calculateSecretMetrics(secondName, p2Dob);
     const algorithmicScore = calculateAlgorithmicScore(p1Secret, p2Secret, relType);
     const inputs = { p1Name: firstName, p2Name: secondName, p1Dob, p2Dob, relType, mood };
 
+    if (!useDemo) {
+      const cached = getCachedTomoReading({ p1Name: firstName, p1Dob, p2Name: secondName, p2Dob, relType, mood });
+      if (cached) {
+        setAiRetryUntil(0);
+        setResult(createReadingResult(cached, inputs, p1Secret, p2Secret));
+        requestAnimationFrame(() => jumpToPage('page-gauge'));
+        return;
+      }
+    }
+
+    const requestId = ++requestIdRef.current;
+    readingTriggerRef.current = document.activeElement;
+    readingControllerRef.current = new AbortController();
+    setIsBuiltInLoading(useDemo);
+    setLoading(true);
+
     if (useDemo) {
-      const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 3600;
+      const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 1200;
       demoTimerRef.current = setTimeout(() => {
         if (requestId !== requestIdRef.current) return;
         const tailoredReading = generateDeepProceduralReading(p1Name, p1Secret, p2Name, p2Secret, relType, mood, algorithmicScore);

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSecretMetrics, calculateAlgorithmicScore, getChineseAnimalSynergyScore, getNumerologySynergyScore, getWesternSynergyScore } from '../src/utils/astrology.js';
+import { calculateSecretMetrics, calculateAlgorithmicScore, calculateDetailedMetricsBreakdown, getChineseAnimalSynergyScore, getNumerologySynergyScore, getWesternSynergyScore } from '../src/utils/astrology.js';
 import { generateDeepProceduralReading, fetchTomoDestinyReading, clearTomoReadingCache } from '../src/utils/gemini.js';
 import { validateBurmeseReading, normalizePersonName, createReadingResult } from '../src/utils/reading.js';
-import { buildTomoPrompt, BURMESE_READING_SYSTEM, TOMO_PROMPT_VERSION } from '../src/utils/tomoPrompt.js';
-import { requestTomoReading } from '../src/utils/readingClient.js';
+import { buildTomoPrompt, BURMESE_READING_SYSTEM, TOMO_PROMPT_VERSION, TOMO_RESPONSE_SCHEMA } from '../src/utils/tomoPrompt.js';
+import { requestTomoReading, getCachedTomoReading, clearTomoClientCache } from '../src/utils/readingClient.js';
 
 const metrics = calculateSecretMetrics('Alice', '1996-06-15');
 const secondMetrics = calculateSecretMetrics('Bob', '1996-10-08');
@@ -165,9 +165,9 @@ test('each AI prompt explicitly controls voice, relationship scenes and expanded
     const prompt = buildTomoPrompt({ p1Name: 'Alice', p1Secret: metrics, p2Name: 'Bob', p2Secret: secondMetrics, relType, mood, algorithmicScore: 72, breakdown: [] });
     assert.ok(prompt.includes(`VOICE: ${mood}`));
     assert.ok(prompt.includes(`MODE: ${relType}`));
-    assert.ok(prompt.includes('THREE substantial Burmese paragraphs'));
+    assert.ok(prompt.includes('THREE focused Burmese paragraphs'));
     assert.ok(prompt.includes('TWO concise Burmese paragraphs'));
-    assert.ok(prompt.includes('1,600–2,400'));
+    assert.ok(prompt.includes('900–1,400'));
     const [, data] = prompt.split('INPUT_DATA_JSON:\n');
     assert.equal(JSON.parse(data).mood, mood);
     assert.equal(JSON.parse(data).relationship, relType);
@@ -211,7 +211,8 @@ test('request uses header auth, bounded output, and preserves the local score', 
     assert.equal(options.headers['x-goog-api-key'], 'test-key');
     const payload = JSON.parse(options.body);
     assert.equal(payload.generationConfig.temperature, 1);
-    assert.equal(payload.generationConfig.maxOutputTokens, 16384);
+    assert.equal(payload.generationConfig.maxOutputTokens, 8192);
+    assert.equal(payload.generationConfig.thinkingConfig.thinkingLevel, 'minimal');
     assert.equal(payload.generationConfig.responseSchema.properties.tomo_strengths.maxItems, 3);
     return response({ ...fixture(), chemistry_score: 999 });
   });
@@ -384,6 +385,117 @@ test('timeouts and user cancellation remain distinguishable', async t => {
   const pending = request({ signal: controller.signal });
   const timer = setTimeout(() => controller.abort(), 15);
   try { await assert.rejects(pending, { name: 'AbortError' }); } finally { clearTimeout(timer); }
+});
+
+test('initial requests use minimal thinking and quality repair escalates to low thinking', async t => {
+  const levels = [];
+  mockFetch(t, async (_, options) => {
+    const payload = JSON.parse(options.body);
+    levels.push(payload.generationConfig.thinkingConfig.thinkingLevel);
+    return response(levels.length === 1 ? { ...fixture(), tomo_secret_advice: 'English' } : fixture());
+  });
+  const result = await request();
+  assert.equal(result.readingInfo.attempts, 2);
+  assert.deepEqual(levels, ['minimal', 'low']);
+});
+
+test('validator rescues markdown heading wrappers and single-newline paragraphs without a repair call', async t => {
+  const base = fixture();
+  const formatted = {
+    ...base,
+    tomo_deep_reading_p1: base.tomo_deep_reading_p1.replace(/\[([^\]]+)\]\n/g, '**[$1]**:\n'),
+    tomo_deep_reading_p2: base.tomo_deep_reading_p2.replace(/\[([^\]]+)\]\n/g, '### [$1]\n'),
+    tomo_dynamic_insight: base.tomo_dynamic_insight.replace(/\n\n/g, '\n'),
+    tomo_secret_advice: base.tomo_secret_advice.replace(/\n\n/g, '\n')
+  };
+  let calls = 0;
+  mockFetch(t, async () => { calls++; return response(formatted); });
+  const result = await request();
+  assert.equal(calls, 1);
+  assert.equal(result.readingInfo.attempts, 1);
+  assert.equal(result.tomo_deep_reading_p1, base.tomo_deep_reading_p1);
+  assert.equal(result.tomo_deep_reading_p2, base.tomo_deep_reading_p2);
+  assert.equal(result.tomo_dynamic_insight, base.tomo_dynamic_insight);
+  assert.equal(result.tomo_secret_advice, base.tomo_secret_advice);
+});
+
+test('compact prompt, system instruction and schema stay under 8,000 chars while preserving voices and modes', () => {
+  const breakdown = calculateDetailedMetricsBreakdown(metrics, secondMetrics, 'Friends')
+    .map(({ label, score, rules }) => ({ label, score: Math.round(score), reasons: rules.map(r => `${r.delta >= 0 ? '+' : ''}${Number(r.delta.toFixed(1))} ${r.reason}`) }));
+  const schemaText = JSON.stringify(TOMO_RESPONSE_SCHEMA);
+  const seenVoices = new Set();
+  const seenModes = new Set();
+  for (const relType of ['Friends', 'Couple']) for (const mood of ['Sweet', 'Playful', 'Mystic']) {
+    const prompt = buildTomoPrompt({ p1Name: 'သူရိန်', p1Secret: metrics, p2Name: 'သီရိ', p2Secret: secondMetrics, relType, mood, algorithmicScore: 75, breakdown });
+    assert.ok(BURMESE_READING_SYSTEM.length + prompt.length + schemaText.length < 8000, `${relType}/${mood} exceeded 8,000 chars`);
+    assert.ok(prompt.includes(`VOICE: ${mood}`));
+    assert.ok(prompt.includes(`MODE: ${relType}`));
+    seenVoices.add(mood);
+    seenModes.add(relType);
+  }
+  assert.equal(seenVoices.size, 3);
+  assert.equal(seenModes.size, 2);
+  assert.ok(BURMESE_READING_SYSTEM.includes('တယ် / ပါတယ် / နိုင်တယ်'));
+  assert.ok(BURMESE_READING_SYSTEM.includes('Avoid literal translation:'));
+  assert.ok(BURMESE_READING_SYSTEM.includes('Avoid judgment:'));
+});
+
+test('client session cache reuses Gemini readings across requests, separates inputs, and survives blocked sessionStorage', async t => {
+  clearTomoClientCache();
+  const storageMap = new Map();
+  const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: key => storageMap.get(key) ?? null,
+      setItem: (key, val) => storageMap.set(key, String(val)),
+      removeItem: key => storageMap.delete(key)
+    }
+  });
+  t.after(() => {
+    clearTomoClientCache();
+    if (storageDescriptor) Object.defineProperty(globalThis, 'sessionStorage', storageDescriptor);
+    else delete globalThis.sessionStorage;
+  });
+
+  const baseInputs = { p1Name: 'သူရိန်', p1Dob: '1996-06-15', p2Name: 'သီရိ', p2Dob: '1996-10-08', relType: 'Friends', mood: 'Sweet' };
+  let calls = 0;
+  mockFetch(t, async (_, options) => {
+    calls++;
+    const body = JSON.parse(options.body);
+    const reading = generateDeepProceduralReading(body.p1Name, metrics, body.p2Name, secondMetrics, body.relType, body.mood, 72);
+    return { ok: true, json: async () => ({ ...reading, readingInfo: { source: 'gemini', model: 'gemini-3.1-flash-lite', cached: false } }) };
+  });
+
+  const first = await requestTomoReading(baseInputs);
+  assert.equal(calls, 1);
+  assert.equal(first.readingInfo.cached, false);
+  const cached = getCachedTomoReading({ ...baseInputs, p1Name: '  သူရိန်  ' });
+  assert.equal(cached.readingInfo.cached, true);
+  assert.equal((await requestTomoReading(baseInputs)).readingInfo.cached, true);
+  assert.equal(calls, 1);
+
+  const playful = await requestTomoReading({ ...baseInputs, mood: 'Playful' });
+  assert.equal(playful.readingInfo.cached, false);
+  assert.equal(calls, 2);
+
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ ...fixture(), readingInfo: { source: 'built-in' } }) });
+  await requestTomoReading({ ...baseInputs, relType: 'Couple' });
+  assert.equal(getCachedTomoReading({ ...baseInputs, relType: 'Couple' }), null);
+  globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'Busy' }) });
+  await assert.rejects(requestTomoReading({ ...baseInputs, mood: 'Mystic' }), /Busy/);
+  assert.equal(getCachedTomoReading({ ...baseInputs, mood: 'Mystic' }), null);
+
+  clearTomoClientCache();
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get() { throw new Error('Blocked'); } });
+  let safeCalls = 0;
+  globalThis.fetch = async () => {
+    safeCalls++;
+    return { ok: true, json: async () => ({ ...fixture(), readingInfo: { source: 'gemini', cached: false } }) };
+  };
+  await requestTomoReading(baseInputs);
+  assert.equal((await requestTomoReading(baseInputs)).readingInfo.cached, true);
+  assert.equal(safeCalls, 1);
 });
 
 test('fallback source survives snapshots without mislabelling it as AI', () => {

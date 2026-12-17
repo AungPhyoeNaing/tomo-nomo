@@ -434,3 +434,36 @@ test('browser preserves the support reference for failures without a retry count
   }), { status: 503 });
   await assert.rejects(requestTomoReading(inputs), { code: 'AI_KEY_CONFIGURATION', reference });
 });
+
+test('server handler disables duplicate gemini cache and maintains a 64-entry 60-minute LRU cache', async () => {
+  let time = 1000000, calls = 0;
+  const handler = createReadingHandler({
+    env: { ...env, TOMO_AI_REQUESTS_PER_MINUTE: '200', TOMO_AI_REQUESTS_PER_DAY: '200' },
+    now: () => time,
+    read: async (p1Name, _a, _b, _c, _d, _e, score, _key, options) => {
+      calls++;
+      assert.equal(options.useCache, false);
+      return { chemistry_score: score, readingInfo: { source: 'gemini', tag: p1Name } };
+    }
+  });
+  const send = async i => {
+    const result = res();
+    await handler(req({ ...inputs, p1Name: `User ${i}` }, { socket: { remoteAddress: `10.0.1.${i}` } }), result);
+    return result;
+  };
+  for (let i = 0; i < 64; i++) assert.equal((await send(i)).statusCode, 200);
+  assert.equal(calls, 64);
+  time += 4000;
+  const hitZero = await send(0);
+  assert.equal(hitZero.body.readingInfo.cached, true);
+  assert.equal(calls, 64);
+  assert.equal((await send(64)).statusCode, 200);
+  assert.equal(calls, 65);
+  assert.equal((await send(0)).body.readingInfo.cached, true);
+  assert.equal(calls, 65);
+  assert.equal((await send(1)).body.readingInfo.cached, undefined);
+  assert.equal(calls, 66);
+  time += 60 * 60 * 1000;
+  assert.equal((await send(0)).body.readingInfo.cached, undefined);
+  assert.equal(calls, 67);
+});

@@ -67,6 +67,7 @@ test('AI prompt receives sign alternatives and uncertainty instructions without 
     relType: 'Friends', mood: 'Sweet', algorithmicScore: 72, breakdown: [] });
   const data = JSON.parse(prompt.split('INPUT_DATA_JSON:\n')[1]);
   assert.deepEqual(data.people[0].possiblePlanetSigns.sun, ['Capricorn', 'Aquarius']);
-  assert.match(data.people[0].limitations, /do not present one sign as certain/);
+  assert.equal(data.people[0].limitations, undefined);
+  assert.match(data.limitations, /do not present one sign as certain/);
   assert.equal(prompt.includes('2020-01-20'), false);
 });

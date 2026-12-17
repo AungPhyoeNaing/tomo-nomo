@@ -42,25 +42,33 @@ export async function fetchTomoDestinyReading(p1Name, p1Secret, p2Name, p2Secret
   const names = [normalizePersonName(p1Name), normalizePersonName(p2Name)];
   if (names.some(name => !name || name.length > 80)) throw new Error('Enter two names of up to 80 characters.');
   const promptText = buildTomoPrompt({ p1Name: names[0], p1Secret, p2Name: names[1], p2Secret, relType, mood, algorithmicScore,
-    breakdown: calculateDetailedMetricsBreakdown(p1Secret, p2Secret, relType).map(({ label, score, baseline, weight, rules }) => ({ label, score, baseline, weight, rules })) });
+    breakdown: calculateDetailedMetricsBreakdown(p1Secret, p2Secret, relType).map(({ label, score, rules }) => ({
+      label,
+      score: Math.round(score),
+      reasons: rules.map(rule => `${rule.delta >= 0 ? '+' : ''}${Number(rule.delta.toFixed(1))} ${rule.reason}`)
+    })) });
   // Cache only in memory, for this key/model/input/prompt version. Never put keys in URLs or persist readings.
-  const canCache = Boolean(globalThis.crypto?.subtle);
+  const useCache = options.useCache !== false;
+  const canCache = useCache && Boolean(globalThis.crypto?.subtle);
   const keyBytes = canCache ? await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(apiKey.trim())) : null;
   const keyDigest = keyBytes ? Array.from(new Uint8Array(keyBytes), byte => byte.toString(16).padStart(2, '0')).join('') : null;
-  const cacheKey = JSON.stringify([TOMO_PROMPT_VERSION, keyDigest, model, promptText]);
+  const cacheKey = canCache ? JSON.stringify([TOMO_PROMPT_VERSION, keyDigest, model, promptText]) : null;
   if (options.signal?.aborted) throw new DOMException('Reading cancelled.', 'AbortError');
   const now = Date.now();
-  for (const [key, entry] of readingCache) if (entry.expiresAt <= now) readingCache.delete(key);
-  const cached = canCache ? readingCache.get(cacheKey) : undefined;
-  if (cached) return structuredClone({ ...cached.reading, readingInfo: { ...cached.reading.readingInfo, cached: true } });
+  if (canCache) {
+    for (const [key, entry] of readingCache) if (entry.expiresAt <= now) readingCache.delete(key);
+    const cached = readingCache.get(cacheKey);
+    if (cached) return structuredClone({ ...cached.reading, readingInfo: { ...cached.reading.readingInfo, cached: true } });
+  }
 
+  const initialThinkingLevel = ['minimal', 'low'].includes(options.thinkingLevel) ? options.thinkingLevel : 'minimal';
   const payload = {
     systemInstruction: { parts: [{ text: BURMESE_READING_SYSTEM }] },
     contents: [{ role: 'user', parts: [{ text: promptText }] }],
     generationConfig: {
       temperature: 1,
-      maxOutputTokens: 16384,
-      thinkingConfig: { thinkingLevel: 'low' },
+      maxOutputTokens: 8192,
+      thinkingConfig: { thinkingLevel: initialThinkingLevel },
       responseMimeType: 'application/json',
       responseSchema: TOMO_RESPONSE_SCHEMA
     }
@@ -104,7 +112,11 @@ export async function fetchTomoDestinyReading(p1Name, p1Secret, p2Name, p2Secret
           (options.reserveRetry && !options.reserveRetry()))) break;
       const requestPayload = attempt === 0 ? payload : {
         ...payload,
-        contents: [{ role: 'user', parts: [{ text: promptText + '\nRepair instruction: the previous attempt failed this app check: ' + lastQualityError.message + '\nWrite the complete JSON again; check all Burmese fields and the exact four-block/three-item structure.' }] }]
+        contents: [{ role: 'user', parts: [{ text: promptText + '\nRepair instruction: the previous attempt failed this app check: ' + lastQualityError.message + '\nWrite the complete JSON again; check all Burmese fields and the exact four-block/three-item structure.' }] }],
+        generationConfig: {
+          ...payload.generationConfig,
+          thinkingConfig: { thinkingLevel: 'low' }
+        }
       };
       let response;
       while (!response?.ok) {

@@ -67,7 +67,7 @@ export async function fetchTomoDestinyReading(p1Name, p1Secret, p2Name, p2Secret
     contents: [{ role: 'user', parts: [{ text: promptText }] }],
     generationConfig: {
       temperature: 1,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 10240,
       thinkingConfig: { thinkingLevel: initialThinkingLevel },
       responseMimeType: 'application/json',
       responseSchema: TOMO_RESPONSE_SCHEMA

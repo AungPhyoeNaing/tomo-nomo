@@ -92,7 +92,7 @@ export function validateBurmeseReading(data, { relType, names = [], expanded = f
     }
   }
   if (expanded) {
-    if ([normalized.tomo_deep_reading_p1, normalized.tomo_deep_reading_p2].some(text => text.length < 600) ||
+    if ([normalized.tomo_deep_reading_p1, normalized.tomo_deep_reading_p2].some(text => text.length < 950) ||
         normalized.tomo_dynamic_insight.length < 420 || normalized.tomo_dynamic_insight.split(/\n\s*\n/u).length < 3 ||
         normalized.tomo_secret_advice.length < 240 || normalized.tomo_secret_advice.split(/\n\s*\n/u).length < 2 ||
         [...normalized.tomo_strengths, ...normalized.tomo_challenges].some(text => text.length < 80)) {

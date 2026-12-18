@@ -138,6 +138,13 @@ test('expanded checks reject abbreviated sections and generic Couple readings', 
   assert.throws(() => check({ ...reading, tomo_dynamic_insight: 'နားလည်ပေးဖို့ အချိန်ယူကြည့်နိုင်တယ်။' }), /expand/);
   assert.throws(() => check({ ...reading, tomo_strengths: ['အချင်းချင်း နားလည်ပေးကြည့်နိုင်တယ်။', ...reading.tomo_strengths.slice(1)] }), /expand/);
   assert.throws(() => check({ ...reading, tomo_secret_advice: 'အတူစကားပြောပြီး နားလည်မှု တည်ဆောက်နိုင်တယ်။' }), /expand/);
+  const shortProfile = [
+    '[ပင်ကိုယ်စတိုင်]\nတစ်ယောက်တည်း အေးအေးဆေးဆေး စဉ်းစားပြီးမှ စကားပြောတတ်တဲ့ အလေ့အထ ရှိနိုင်ပါတယ်။ နေ့စဉ်အလုပ်တွေထဲမှာ အသေးစိတ်ကို သတိထားမိတတ်ပါတယ်။',
+    '[အဆင်မပြေတတ်တဲ့အချိန်]\nအလုပ်များပြီး စိတ်ပင်ပန်းနေတဲ့အချိန် ခဏတိတ်ဆိတ်သွားတတ်ပါတယ်။ အဲဒီအချိန် အနားယူခွင့်လေး ရရင် ပြန်လည်လန်းဆန်းနိုင်ပါတယ်။',
+    '[စကားပြောပုံ]\nတိုက်ရိုက်မေးမြန်းတာထက် ညင်သာစွာ စကားစပြီး ရှင်းပြရတာကို ပိုနှစ်သက်နိုင်ပါတယ်။ တစ်ဖက်လူရဲ့ စကားကိုလည်း စိတ်ရှည်စွာ နားထောင်တတ်ပါတယ်။',
+    '[စမ်းကြည့်နိုင်တဲ့အရာ]\nဒီတစ်ပတ်ထဲ နှစ်ယောက်အတူ ကော်ဖီဆိုင်လေးတစ်ခုမှာ စကားအေးအေးဆေးဆေး ပြောကြည့်ပါ။ တစ်ယောက်ရဲ့ အမြင်ကို တစ်ယောက် မေးကြည့်နိုင်ပါတယ်။'
+  ].join('\n\n');
+  assert.throws(() => check({ ...reading, tomo_deep_reading_p1: shortProfile }), /expand/);
   assert.throws(() => validateBurmeseReading(reading, { relType: 'Couple', expanded: true }), /romantic partners/);
   const romantic = generateDeepProceduralReading('Alice', metrics, 'Bob', secondMetrics, 'Couple', 'Mystic', 72);
   romantic.relationship_title = 'တိတ်ဆိတ်တဲ့ညမှာ အလင်းနှစ်စင်း ဆုံတဲ့လမ်း';
@@ -167,7 +174,7 @@ test('each AI prompt explicitly controls voice, relationship scenes and expanded
     assert.ok(prompt.includes(`MODE: ${relType}`));
     assert.ok(prompt.includes('THREE focused Burmese paragraphs'));
     assert.ok(prompt.includes('TWO concise Burmese paragraphs'));
-    assert.ok(prompt.includes('900–1,400'));
+    assert.ok(prompt.includes('1,400–2,100'));
     const [, data] = prompt.split('INPUT_DATA_JSON:\n');
     assert.equal(JSON.parse(data).mood, mood);
     assert.equal(JSON.parse(data).relationship, relType);
@@ -211,7 +218,7 @@ test('request uses header auth, bounded output, and preserves the local score', 
     assert.equal(options.headers['x-goog-api-key'], 'test-key');
     const payload = JSON.parse(options.body);
     assert.equal(payload.generationConfig.temperature, 1);
-    assert.equal(payload.generationConfig.maxOutputTokens, 8192);
+    assert.equal(payload.generationConfig.maxOutputTokens, 10240);
     assert.equal(payload.generationConfig.thinkingConfig.thinkingLevel, 'minimal');
     assert.equal(payload.generationConfig.responseSchema.properties.tomo_strengths.maxItems, 3);
     return response({ ...fixture(), chemistry_score: 999 });

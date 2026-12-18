@@ -4,7 +4,7 @@ export const TOMO_MODELS = Object.freeze([
   { id: 'gemini-3.8-flash', label: 'Compare · Gemini 3.8 Flash' }
 ]);
 export const DEFAULT_TOMO_MODEL = TOMO_MODELS[0].id;
-export const TOMO_PROMPT_VERSION = 'burmese-v8-efficient-voices';
+export const TOMO_PROMPT_VERSION = 'burmese-v9-rich-profiles';
 
 const TONES = {
   Sweet: `VOICE: Sweet — a tender personal letter. Speak gently and directly to these two people. Center small acts of care, feeling appreciated, reassurance and attentive listening. Use grounded scenes and empathetic observations; do not tease, turn advice into games, or use cosmic metaphors. Example voice: 'ပင်ပန်းတဲ့နေ့မှာ အဖြေတစ်ခု ချက်ချင်းမလိုဘဲ နားထောင်ပေးမယ့်သူပဲ လိုတတ်တယ်။ ဒီနေ့ ဘာက အပင်ပန်းဆုံးလဲလို့ အေးအေးဆေးဆေး မေးကြည့်ပါ။' Carry this warm, sincere voice through EVERY field, including all list items.`,
@@ -51,7 +51,7 @@ export function buildTomoPrompt({ p1Name, p1Secret, p2Name, p2Secret, relType, m
     symbolicInfluences: breakdown,
     task: 'Write a reading in the selected VOICE and MODE; apply both to EVERY field. Use symbolic influences as story prompts, not facts. Give each person distinct reflections and fresh everyday scenes framed as possibilities without padding.',
     output: {
-      profiles: 'Each tomo_deep_reading_p1/p2: 4 blocks separated by a blank line. Start with [ပင်ကိုယ်စတိုင်], [အဆင်မပြေတတ်တဲ့အချိန်], [စကားပြောပုံ], [စမ်းကြည့်နိုင်တဲ့အရာ], then a newline and 2–3 crisp Burmese sentences per block (900–1,400 chars total, min 600). Include a possibility, mode-specific example, and takeaway; give person 2 distinct examples and advice.',
+      profiles: 'Each tomo_deep_reading_p1/p2: 4 substantial blocks separated by a blank line. Start with [ပင်ကိုယ်စတိုင်], [အဆင်မပြေတတ်တဲ့အချိန်], [စကားပြောပုံ], [စမ်းကြည့်နိုင်တဲ့အရာ], then a newline and 3–4 complete Burmese sentences per block (1,400–2,100 chars total, min 950). Weave the person\'s chart cues as possibilities with a vivid mode-specific everyday scene, emotional nuance, and practical takeaway; give person 2 distinct observations, scenes, and advice.',
       relationship_title: 'Expressive Burmese card heading reflecting voice and mode; 35–110 chars.',
       tomo_dynamic_insight: 'THREE focused Burmese paragraphs (2–3 sentences each; 650–1,050 chars, min 420): (1) connection in selected mode, (2) everyday scene where preferences complement or challenge, (3) realistic coordination with one sample question or dialogue. Keep voice throughout.',
       tomo_strengths: '3 DIFFERENT Burmese items (2 sentences each; 120–200 chars, min 80): strength, mode-specific scene, and how to nurture it. Vary themes in chosen voice.',
@@ -68,8 +68,8 @@ const text = description => ({ type: 'STRING', description });
 export const TOMO_RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
-    tomo_deep_reading_p1: text('4 [heading] Burmese blocks'),
-    tomo_deep_reading_p2: text('4 [heading] Burmese blocks (person 2)'),
+    tomo_deep_reading_p1: text('4 detailed [heading] Burmese blocks, 3–4 sentences each (1,400–2,100 chars)'),
+    tomo_deep_reading_p2: text('4 detailed [heading] Burmese blocks for person 2, 3–4 sentences each (1,400–2,100 chars)'),
     relationship_title: text('Burmese duo title'),
     tomo_dynamic_insight: text('3 Burmese insight paragraphs'),
     tomo_strengths: { type: 'ARRAY', minItems: 3, maxItems: 3, items: text('Burmese strength item') },

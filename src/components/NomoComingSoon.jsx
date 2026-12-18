@@ -1,7 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { readStorage } from '../utils/storage';
 import './NomoComingSoon.css';
+
+const EXPO_OUT = [0.16, 1, 0.3, 1];
 
 export default function NomoComingSoon() {
   const mascot = useRef(null);
@@ -30,7 +33,13 @@ export default function NomoComingSoon() {
         <span className="nomo-soon-header-note">Good things are worth a little wait.</span>
       </header>
       <main className="nomo-soon-main" id="main-content">
-        <article className="nomo-soon-ticket" aria-labelledby="nomo-soon-title">
+        <motion.article
+          className="nomo-soon-ticket"
+          aria-labelledby="nomo-soon-title"
+          initial={{ opacity: 0, y: 20, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.55, ease: EXPO_OUT }}
+        >
           <div className="nomo-soon-art">
             <span className="nomo-soon-ticket-label">The bestie challenge</span>
             <div className="nomo-soon-machine" aria-hidden="true">
@@ -54,7 +63,7 @@ export default function NomoComingSoon() {
             <Link className="nomo-soon-cta" to="/"><span aria-hidden="true">♡</span> Play with Tomo <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></Link>
             <span className="nomo-soon-available">Tomo’s connection stories are ready to play.</span>
           </div>
-        </article>
+        </motion.article>
         <footer className="nomo-soon-footer"><span>Two players. Plenty to look forward to.</span><span aria-hidden="true">♡ &nbsp; ✦ &nbsp; ⚡</span></footer>
       </main>
     </div>

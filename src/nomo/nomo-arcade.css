@@ -51,10 +51,10 @@ body .nomo-scroll-wrapper .nomo-ticket[data-arcade-panel]:hover { background: tr
 .nomo-ticket-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: visible; }
 .nomo-ticket-shadow { fill: #3173a3; stroke: #3173a3; stroke-width: 2px; }.nomo-ticket-paper { fill: var(--ticket-fill); stroke: var(--ticket-edge); stroke-width: 2.5px; }.nomo-ticket-inlay { fill: none; stroke: var(--ticket-inlay); stroke-width: 1px; }
 body .nomo-scroll-wrapper .nomo-lobby-ticket { padding: 34px 38px 43px; scroll-margin-top: 85px; }
-body .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:first-of-type { border-bottom: 2px dashed #79b6c4; padding-bottom: 19px; }.nomo-scroll-wrapper [data-arcade-panel=lobby] > div:first-of-type > div:first-child { border-radius: 50%; background: #2d62c6; border: 2px solid #82cce2; box-shadow: 0 3px 0 #164a87; }
-body .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:nth-of-type(2) { background: #d6eeed; border: 2px solid #84b5c5; padding: 7px; border-radius: 27px 7px 27px 7px; gap: 9px; }
-body .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:nth-of-type(2) button { border-radius: 22px 4px 22px 4px; font: 500 17px 'Fredoka', sans-serif; background: var(--game-paper); min-height: 49px; }
-body .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:nth-of-type(2) button[aria-pressed=true] { background: #c9f263; border-color: #6b9231; box-shadow: 0 3px 0 #6b9231; }
+body .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-head { border-bottom: 2px dashed #79b6c4; padding-bottom: 19px; }
+body .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-tabs { background: #d6eeed; border: 2px solid #84b5c5; padding: 7px; border-radius: 27px 7px 27px 7px; gap: 9px; }
+body .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-tabs button { border-radius: 22px 4px 22px 4px; font: 500 17px 'Fredoka', sans-serif; background: var(--game-paper); min-height: 49px; }
+body .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-tabs button[aria-pressed=true] { background: #c9f263; border-color: #6b9231; box-shadow: 0 3px 0 #6b9231; }
 body .nomo-scroll-wrapper [data-arcade-panel] label { color: var(--game-ink); font-size: 12px; font-weight: 700; }
 body .nomo-scroll-wrapper [data-arcade-panel] :is(input:not([type=range]), select) { background: var(--game-paper); border: 2px solid #568eb5; border-bottom: 4px solid #568eb5; border-radius: 4px 16px 4px 16px; color: var(--game-ink); box-shadow: inset 0 3px 0 #b3dfe733; min-height: 51px; }
 body .nomo-scroll-wrapper [data-arcade-panel] input:focus { border-color: #2a61b4; outline: 3px solid #89c9df; outline-offset: 2px; }
@@ -80,7 +80,7 @@ body .nomo-scroll-wrapper :is(button, a, input, select, [tabindex]):focus-visibl
 body.dark .nomo-scroll-wrapper { --game-paper: #143856; --game-soft: #204d68; --game-ink: #e4fff3; --game-muted: #b0d3df; --game-selected: #4f7231; --ticket-fill: #143856; --ticket-edge: #64bbd6; --ticket-inlay: #306b90; background-color: #09283f !important; background-image: radial-gradient(#6bd9d333 1px, transparent 1.3px), linear-gradient(135deg, #0c3044, #122852) !important; }
 body.dark .nomo-scroll-wrapper .nomo-arcade-hero h1 { color: #d1fa8c; text-shadow: 0 3px 0 #244c6c, 0 5px 0 #0b1e36; }body.dark .nomo-scroll-wrapper .arcade-welcome, body.dark .nomo-scroll-wrapper .nomo-game-rules > span { color: #c4e7e5; }
 body.dark .nomo-scroll-wrapper .nomo-duo-scene { background: #087b98; border-color: #6dc6de; box-shadow: 0 6px 0 #114767; }.nomo-scroll-wrapper .nomo-duo-scene .arcade-scenery { opacity: .9; }
-body.dark .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:nth-of-type(2) { background: #0c293f; border-color: #4a8da8; }body.dark .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:nth-of-type(2) button[aria-pressed=true], body.dark .nomo-scroll-wrapper [data-arcade-panel] button[aria-pressed=true] { background: #517832; color: #edffd0; border-color: #a6d75f; }
+body.dark .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-tabs { background: #0c293f; border-color: #4a8da8; }body.dark .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-tabs button[aria-pressed=true], body.dark .nomo-scroll-wrapper [data-arcade-panel] button[aria-pressed=true] { background: #517832; color: #edffd0; border-color: #a6d75f; }
 body.dark .nomo-scroll-wrapper #nomo-room-code { background: #2d4a29; color: #ddffb6; border-color: #87b65e; }
 body.dark .nomo-scroll-wrapper [data-chosen=true] { --ticket-fill: #294d32; --ticket-edge: #94be5b; --ticket-inlay: #5c8247; }
 body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-card:not(.nomo-ticket), body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-card-ice:not(.nomo-ticket) { box-shadow: 0 5px 0 #081b2c; border-color: #477b9d; }
@@ -90,7 +90,7 @@ body.dark .nomo-scroll-wrapper [data-arcade-panel] button[data-filled=false] { b
 @media(max-width: 700px) { body .nomo-scroll-wrapper .nomo-lobby-ticket { padding: 29px 27px 38px; }body .nomo-scroll-wrapper .nomo-duo-scene { height: 230px; }.nomo-scroll-wrapper .nomo-scene-bubble { right: 12px; max-width: 125px; font-size: 10px; }body .nomo-scroll-wrapper .nomo-duo-scene .arcade-character { width: 155px; height: 155px; margin-top: 31px; }.nomo-scroll-wrapper .nomo-game-rules { gap: 12px; }.nomo-scroll-wrapper .nomo-game-rules > span { font-size: 9px; }.nomo-scroll-wrapper .nomo-game-rules b { width: 25px; height: 25px; }.nomo-scroll-wrapper [data-chosen] { padding: 22px; } }
 @media(max-width: 380px) { body .nomo-scroll-wrapper .nomo-lobby-ticket { padding-inline: 23px; }.nomo-scroll-wrapper .nomo-game-rules { gap: 8px; }.nomo-scroll-wrapper .nomo-game-rules > span { font-size: 8px; gap: 5px; }body .nomo-scroll-wrapper .nomo-scene-bubble { right: 7px; top: 12px; font-size: 9px; padding: 7px; } }
 /* Keep header and mode-switch styles independent of the decorative SVG child. */
-body .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:first-of-type { background: transparent; border: 0; border-bottom: 2px dashed #79b6c4; padding: 0 0 19px; border-radius: 0; box-shadow: none; }
+body .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-head { background: transparent; border: 0; border-bottom: 2px dashed #79b6c4; padding: 0 0 19px; border-radius: 0; box-shadow: none; }
 body .nomo-scroll-wrapper [data-arcade-panel=lobby] form button[type=button] { padding: 5px 9px; border-radius: 15px 4px 15px 4px; border-bottom-width: 3px; }
 body .nomo-scroll-wrapper [data-arcade-panel] .nomo-ticket > .nomo-ticket-frame + * { margin-top: 0; }
 @media(min-width: 701px) and (max-height: 850px) {
@@ -111,7 +111,7 @@ body .nomo-scroll-wrapper [data-arcade-panel] .nomo-ticket > .nomo-ticket-frame 
 @media (max-width: 640px) {
   .nomo-scroll-wrapper .glass-nav { padding-inline: 10px; }
   .nomo-scroll-wrapper .glass-nav > div > a { padding-inline: 9px; min-height: 44px; }
-  body .nomo-scroll-wrapper [data-arcade-panel=lobby] > div:nth-of-type(2) button { padding-inline: 5px; font-size: 16px; }
+  body .nomo-scroll-wrapper [data-arcade-panel=lobby] .nomo-lobby-tabs button { padding-inline: 5px; font-size: 16px; }
   body .nomo-scroll-wrapper [data-arcade-panel] #nomo-player-name { font-size: 16px; }
   .nomo-scroll-wrapper [data-arcade-panel=quiz] .nomo-ticket { padding: 34px 27px 50px; }
   .nomo-scroll-wrapper [data-arcade-panel=quiz] .nomo-ticket h2 { font-size: 18px; line-height: 1.5; }

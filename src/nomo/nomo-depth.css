@@ -1,0 +1,1545 @@
+/* Balanced Hybrid Neumorphism for Nomo: Tomo's sculpted relief, directional hover physics
+   (unselected lifts, selected stays carved), 1px specular rims, and Nomo's original
+   mint-aqua, cobalt, electric aqua, citrus-lime, and deep ocean palette. */
+
+body:not(.dark) .nomo-scroll-wrapper {
+  --nomo-bg: #cdeee9;
+  --nomo-paper: #e8faf5;
+  --nomo-ink: #123d66;
+  --nomo-muted: #416b7c;
+  --nomo-accent: #2456c6;
+  --nomo-aqua: #177da8;
+  --nomo-lime: #5b8529;
+  --nomo-lime-fill: #d8f976;
+  --nomo-gold-ink: #3e4520;
+  --neu-surface: linear-gradient(145deg, #f3fffc, #cdece7);
+  --neu-surface-hover: linear-gradient(145deg, #f9fffe, #d5f2ed);
+  --neu-surface-inset: linear-gradient(145deg, #bce2db, #eafcf7);
+  --neu-light-near: rgba(255, 255, 255, 0.9);
+  --neu-light-far: rgba(255, 255, 255, 0.65);
+  --neu-dark-near: rgba(22, 82, 118, 0.23);
+  --neu-dark-far: rgba(18, 68, 102, 0.15);
+  --neu-cushion-light: rgba(255, 255, 255, 0.72);
+  --neu-cushion-dark: rgba(22, 82, 118, 0.12);
+  --neu-edge-light: rgba(255, 255, 255, 0.86);
+  --neu-edge-dark: rgba(22, 75, 135, 0.19);
+  --neu-border: rgba(36, 102, 178, 0.22);
+  --depth-ambient: rgba(18, 61, 102, 0.18);
+  --depth-ambient-lg: rgba(16, 54, 96, 0.26);
+  color-scheme: light;
+}
+
+body.dark .nomo-scroll-wrapper {
+  --nomo-bg: #0c2a42;
+  --nomo-paper: #13344f;
+  --nomo-ink: #e4fff3;
+  --nomo-muted: #b0d3df;
+  --nomo-accent: #64bbd6;
+  --nomo-aqua: #49e4d1;
+  --nomo-lime: #a6d75f;
+  --nomo-lime-fill: #335b32;
+  --nomo-gold-ink: #fff4c2;
+  --neu-surface: linear-gradient(145deg, #1b4363, #0f2a42);
+  --neu-surface-hover: linear-gradient(145deg, #214e72, #143450);
+  --neu-surface-inset: linear-gradient(145deg, #0b2135, #173c59);
+  --neu-light-near: rgba(48, 114, 158, 0.42);
+  --neu-light-far: rgba(38, 94, 136, 0.24);
+  --neu-dark-near: rgba(3, 12, 24, 0.84);
+  --neu-dark-far: rgba(2, 8, 18, 0.62);
+  --neu-cushion-light: rgba(186, 242, 255, 0.08);
+  --neu-cushion-dark: rgba(2, 10, 20, 0.5);
+  --neu-edge-light: rgba(186, 242, 255, 0.13);
+  --neu-edge-dark: rgba(3, 12, 24, 0.62);
+  --neu-border: rgba(100, 187, 214, 0.22);
+  --depth-ambient: rgba(2, 10, 20, 0.58);
+  --depth-ambient-lg: rgba(2, 8, 16, 0.74);
+  color-scheme: dark;
+}
+
+body .nomo-scroll-wrapper {
+  --neu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --neu-card-lg:
+    -6px -6px 12px var(--neu-light-near),
+    -12px -12px 24px var(--neu-light-far),
+    7px 7px 14px var(--neu-dark-near),
+    14px 14px 28px var(--neu-dark-far),
+    inset 2px 2px 6px var(--neu-cushion-light),
+    inset -3px -3px 7px var(--neu-cushion-dark);
+  --neu-card-md:
+    -5px -5px 10px var(--neu-light-near),
+    -9px -9px 18px var(--neu-light-far),
+    6px 6px 12px var(--neu-dark-near),
+    11px 11px 22px var(--neu-dark-far),
+    inset 2px 2px 5px var(--neu-cushion-light),
+    inset -2.5px -2.5px 6px var(--neu-cushion-dark);
+  --neu-tile:
+    -4px -4px 8px var(--neu-light-near),
+    -8px -8px 16px var(--neu-light-far),
+    5px 5px 10px var(--neu-dark-near),
+    9px 9px 18px var(--neu-dark-far),
+    inset 1.5px 1.5px 4px var(--neu-cushion-light),
+    inset -2px -2px 5px var(--neu-cushion-dark);
+  --neu-tile-hover:
+    -5.5px -5.5px 11px var(--neu-light-near),
+    -11px -11px 22px var(--neu-light-far),
+    7px 7px 14px var(--neu-dark-near),
+    13px 13px 24px var(--neu-dark-far),
+    inset 2px 2px 5px var(--neu-cushion-light),
+    inset -2px -2px 6px var(--neu-cushion-dark);
+  --neu-tile-sm:
+    -3px -3px 6px var(--neu-light-near),
+    3.5px 3.5px 7px var(--neu-dark-near),
+    inset 1px 1px 3px var(--neu-cushion-light),
+    inset -1.5px -1.5px 4px var(--neu-cushion-dark);
+  --neu-tile-sm-hover:
+    -4px -4px 8px var(--neu-light-near),
+    5px 5px 10px var(--neu-dark-near),
+    inset 1.5px 1.5px 4px var(--neu-cushion-light),
+    inset -1.5px -1.5px 4px var(--neu-cushion-dark);
+  --neu-well:
+    inset 5px 5px 10px var(--neu-dark-near),
+    inset 9px 9px 18px var(--neu-dark-far),
+    inset -5px -5px 10px var(--neu-light-near),
+    inset -9px -9px 16px var(--neu-light-far);
+  --neu-well-sm:
+    inset 3.5px 3.5px 7px var(--neu-dark-near),
+    inset -3.5px -3.5px 7px var(--neu-light-near);
+}
+
+/* Scroll Progress Ribbon, Parallax Dot Canvas & Custom Scrollbar */
+body .nomo-scroll-wrapper .nomo-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  width: 100%;
+  height: 3px;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  background: linear-gradient(90deg, #49e4d1 0%, #2456c6 55%, #c9f263 100%);
+  box-shadow: 0 0 12px rgba(73, 228, 209, 0.55);
+}
+
+body:not(.dark) .nomo-scroll-wrapper {
+  background-color: var(--nomo-bg) !important;
+  background-image:
+    radial-gradient(ellipse at 12% 10%, rgba(40, 217, 208, 0.2), transparent 44%),
+    radial-gradient(ellipse at 90% 52%, rgba(36, 75, 199, 0.12), transparent 46%),
+    radial-gradient(rgba(36, 135, 153, 0.22) 1px, transparent 1.3px),
+    radial-gradient(rgba(201, 242, 99, 0.32) 1px, transparent 1.5px) !important;
+  background-size: 100% 100%, 100% 100%, 43px 43px, 109px 109px !important;
+  background-position: 0 0, 0 0, 0 calc(var(--scroll-y, 0px) * -0.14), 19px calc(27px + var(--scroll-y, 0px) * -0.09) !important;
+  color: var(--nomo-ink);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 125, 168, 0.55) transparent;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+body.dark .nomo-scroll-wrapper {
+  background-color: var(--nomo-bg) !important;
+  background-image:
+    radial-gradient(ellipse at 12% 10%, rgba(40, 217, 208, 0.15), transparent 44%),
+    radial-gradient(ellipse at 90% 52%, rgba(100, 187, 214, 0.14), transparent 46%),
+    radial-gradient(rgba(107, 217, 211, 0.2) 0.9px, transparent 1.2px),
+    radial-gradient(rgba(209, 250, 140, 0.16) 1px, transparent 1.5px) !important;
+  background-size: 100% 100%, 100% 100%, 43px 43px, 109px 109px !important;
+  background-position: 0 0, 0 0, 0 calc(var(--scroll-y, 0px) * -0.14), 19px calc(27px + var(--scroll-y, 0px) * -0.09) !important;
+  color: var(--nomo-ink);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(73, 228, 209, 0.5) transparent;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+body .nomo-scroll-wrapper::-webkit-scrollbar {
+  width: 10px;
+}
+
+body .nomo-scroll-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body .nomo-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(40, 217, 208, 0.78), rgba(36, 86, 198, 0.78));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+body .nomo-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(73, 228, 209, 0.95), rgba(36, 86, 198, 0.95));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Frosted Glass Header */
+body .nomo-scroll-wrapper .glass-nav {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  transition: background-color 280ms var(--neu-ease), border-color 280ms var(--neu-ease), box-shadow 280ms var(--neu-ease), backdrop-filter 280ms var(--neu-ease);
+}
+
+body .nomo-scroll-wrapper .glass-nav[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--nomo-bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom-color: var(--neu-edge-dark);
+  box-shadow: 0 8px 24px var(--depth-ambient);
+}
+
+body .nomo-scroll-wrapper .nomo-brand {
+  text-decoration: none;
+}
+
+body .nomo-scroll-wrapper .nomo-brand-ring {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-tile-sm);
+}
+
+body .nomo-scroll-wrapper .nomo-brand-ring video {
+  border: 2px solid #27cbd1;
+  box-shadow: none;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-brand-ring video {
+  border-color: #a9f376;
+}
+
+body:not(.dark) .nomo-scroll-wrapper .glass-nav > a.nomo-brand .nomo-brand-title {
+  color: #214bc0;
+}
+
+body.dark .nomo-scroll-wrapper .glass-nav > a.nomo-brand .nomo-brand-title {
+  color: #d1fa8c;
+}
+
+body:not(.dark) .nomo-scroll-wrapper .glass-nav > a.nomo-brand .nomo-brand-sub {
+  color: #177da8;
+}
+
+body.dark .nomo-scroll-wrapper .glass-nav > a.nomo-brand .nomo-brand-sub {
+  color: #8ee6df;
+}
+
+body .nomo-scroll-wrapper .nomo-theme-glyph {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+body .nomo-scroll-wrapper .glass-nav :is(.nomo-theme-btn, .nomo-back-link, .arcade-audio > button) {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  background: var(--neu-surface);
+  background-image: none;
+  color: var(--nomo-ink);
+  border-radius: 16px 5px 16px 5px;
+  box-shadow: var(--neu-tile-sm);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), background .2s ease, border-color .2s ease;
+}
+
+body:not(.dark) .nomo-scroll-wrapper .glass-nav .nomo-back-link {
+  background: linear-gradient(145deg, #fff3b0, #f5d259);
+  color: #3e4520;
+}
+
+body.dark .nomo-scroll-wrapper .glass-nav .nomo-back-link {
+  background: linear-gradient(145deg, #3c4d2e, #24382a);
+  color: #ffe16d;
+}
+
+body:not(.dark) .nomo-scroll-wrapper .glass-nav .nomo-theme-btn {
+  background: linear-gradient(145deg, #e7fbf7, #c2ebe4);
+  color: #123d66;
+}
+
+body.dark .nomo-scroll-wrapper .glass-nav .nomo-theme-btn {
+  background: linear-gradient(145deg, #1f4c6e, #12304a);
+  color: #d1fa8c;
+}
+
+body .nomo-scroll-wrapper .glass-nav :is(.nomo-theme-btn, .nomo-back-link, .arcade-audio > button):hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--neu-tile-sm-hover);
+}
+
+body:not(.dark) .nomo-scroll-wrapper .glass-nav .arcade-audio > button:hover:not(:disabled) {
+  background: var(--neu-surface-hover);
+}
+
+body:not(.dark) .nomo-scroll-wrapper .glass-nav .nomo-back-link:hover:not(:disabled) {
+  background: linear-gradient(145deg, #fff8cc, #f8da72);
+}
+
+body.dark .nomo-scroll-wrapper .glass-nav .nomo-back-link:hover:not(:disabled) {
+  background: linear-gradient(145deg, #475b37, #2c4534);
+}
+
+body .nomo-scroll-wrapper .glass-nav :is(.nomo-theme-btn, .nomo-back-link, .arcade-audio > button):active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--neu-well-sm);
+  transition-duration: .09s;
+}
+
+body .nomo-scroll-wrapper .arcade-audio {
+  color: var(--nomo-ink);
+}
+
+body .nomo-scroll-wrapper .arcade-audio .arcade-volume-popover {
+  background: var(--neu-surface) !important;
+  color: var(--nomo-ink) !important;
+  border: 1px solid var(--neu-edge-dark) !important;
+  border-top-color: var(--neu-edge-light) !important;
+  border-left-color: var(--neu-edge-light) !important;
+  box-shadow: var(--neu-card-md) !important;
+}
+
+body .nomo-scroll-wrapper .arcade-audio .arcade-volume-popover button {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  background: var(--neu-surface-inset);
+  color: var(--nomo-ink);
+  border-radius: 9px;
+}
+
+body .nomo-scroll-wrapper .arcade-audio .arcade-volume-popover input[type=range] {
+  accent-color: #2456c6;
+}
+
+body.dark .nomo-scroll-wrapper .arcade-audio .arcade-volume-popover input[type=range] {
+  accent-color: #49e4d1;
+}
+
+/* Hero Arcade Cabinet & Glacial Stage */
+body .nomo-scroll-wrapper .nomo-arcade-hero {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: 20px 0 8px;
+  color: var(--nomo-ink);
+}
+
+body .nomo-scroll-wrapper .nomo-arcade-hero .arcade-welcome {
+  color: var(--nomo-aqua);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-arcade-hero .arcade-welcome {
+  color: #9be8e0;
+}
+
+body .nomo-scroll-wrapper .nomo-arcade-hero .arcade-online {
+  background: #27cbd1;
+  box-shadow: 0 0 0 3px rgba(39, 203, 209, 0.2), 0 0 10px rgba(73, 228, 209, 0.55);
+}
+
+body .nomo-scroll-wrapper .nomo-arcade-hero h1 {
+  margin-top: 14px;
+  font: 600 clamp(38px, 5vw, 58px)/1.04 'Fredoka', sans-serif;
+  letter-spacing: -1.5px;
+  color: #214bc0;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+body.dark .nomo-scroll-wrapper .nomo-arcade-hero h1 {
+  color: #d1fa8c;
+  text-shadow: 0 3px 0 rgba(8, 30, 54, 0.85), 0 0 28px rgba(73, 228, 209, 0.2);
+}
+
+body .nomo-scroll-wrapper .nomo-arcade-hero .arcade-intro {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--nomo-muted);
+}
+
+body .nomo-scroll-wrapper .nomo-arcade-machine {
+  width: 100%;
+  margin-top: 24px;
+  border-radius: 40px 12px 40px 12px;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-card-lg);
+  overflow: hidden;
+}
+
+body .nomo-scroll-wrapper .nomo-machine-top {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 22px;
+  background: linear-gradient(90deg, #164c94, #1b65a6, #164c94);
+  color: #f0ffec;
+  font-size: 11px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--neu-edge-dark);
+}
+
+body.dark .nomo-scroll-wrapper .nomo-machine-top {
+  background: linear-gradient(90deg, #103960, #165479, #103960);
+  color: #e4fff3;
+}
+
+body .nomo-scroll-wrapper .nomo-machine-top > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body .nomo-scroll-wrapper .nomo-machine-top i {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #49e4d1;
+  border: 1px solid #d9fff8;
+  box-shadow: 0 0 9px rgba(73, 228, 209, 0.85);
+}
+
+body .nomo-scroll-wrapper .nomo-machine-top > span:last-child {
+  color: #d8f976;
+}
+
+body .nomo-scroll-wrapper .nomo-stage {
+  --stage-edge: #8ef2e2;
+  --stage-ink: #f4ffe2;
+  --stage-deep: #134a78;
+  --stage-glow: #28d9d0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: 335px;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  padding: 16px 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #28d9d0 0%, #1989a4 52%, #134776 100%);
+  border-bottom: 1px solid var(--neu-edge-dark);
+  box-shadow: inset 0 5px 14px rgba(10, 42, 74, 0.28), inset 0 -4px 10px rgba(10, 42, 74, 0.16);
+  color: var(--stage-ink);
+}
+
+body.dark .nomo-scroll-wrapper .nomo-stage {
+  --stage-edge: #68dfd4;
+  --stage-ink: #e4fff3;
+  --stage-deep: #0c314e;
+  --stage-glow: #1b8b9c;
+  background: radial-gradient(circle at 50% 48%, #1c8a9b 0%, #114c6b 50%, #092138 100%);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.36), inset 0 -4px 10px rgba(0, 0, 0, 0.22);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-sky {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-chart {
+  stroke: var(--stage-edge);
+  opacity: .42;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-stars {
+  fill: var(--stage-ink);
+  opacity: .85;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-ticket {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--stage-edge) 55%, transparent);
+  border-radius: 7px;
+  background: var(--stage-deep);
+  box-shadow: 0 6px 14px var(--depth-ambient);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e4fff3;
+  white-space: nowrap;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-ticket .arcade-glyph {
+  width: 16px;
+  height: 16px;
+  color: var(--stage-edge);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-boop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-column: 2;
+  grid-row: 1;
+  width: clamp(190px, 31vw, 240px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-halo {
+  position: absolute;
+  inset: 3%;
+  border: 1px solid color-mix(in srgb, var(--stage-edge) 75%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--stage-edge), var(--stage-glow) 75%);
+  box-shadow:
+    0 0 46px 10px color-mix(in srgb, var(--stage-edge) 38%, transparent),
+    0 0 84px 16px color-mix(in srgb, var(--stage-glow) 32%, transparent);
+  opacity: .84;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-halo::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  border: 1px dashed var(--stage-edge);
+  border-radius: inherit;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-mascot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 86%;
+  height: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: drop-shadow(0 8px 8px rgba(8, 28, 48, 0.42));
+  transition: transform .18s ease-out;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-mascot video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 3px solid #d8f976;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(19, 74, 120, 0.72), 0 12px 30px rgba(7, 35, 62, 0.45);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body .nomo-scroll-wrapper .nomo-stage-boop:hover .nomo-stage-mascot {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+}
+
+body .nomo-scroll-wrapper .nomo-stage-boop:active .nomo-stage-mascot {
+  transform: translateY(3px) scale(.97);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-speech {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+  align-self: start;
+  max-width: 165px;
+  margin: 44px 0 0 6px;
+  pointer-events: none;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-speech > span {
+  display: block;
+  padding: 8px 13px;
+  border: 1px solid #d8f976;
+  border-radius: 14px 14px 14px 2px;
+  background: #fff3aa;
+  color: #164c94;
+  box-shadow: 0 6px 14px var(--depth-ambient);
+  font: 500 14px/1.25 'Fredoka', sans-serif;
+  animation: nomo-speech-pop .23s ease-out;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-stage-speech > span {
+  background: #143856;
+  color: #d1fa8c;
+  border-color: #68dfd4;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-name {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 13px;
+  border: 1px solid color-mix(in srgb, var(--stage-edge) 65%, transparent);
+  background: var(--stage-deep);
+  box-shadow: 0 6px 14px var(--depth-ambient);
+  border-radius: 100px;
+  font-size: 11px;
+  color: #e4fff3;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-name strong {
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid color-mix(in srgb, var(--stage-edge) 60%, transparent);
+  font: 500 15px/1 'Fredoka', sans-serif;
+  color: #d8f976;
+}
+
+body .nomo-scroll-wrapper .nomo-control-deck {
+  padding: 20px 24px 24px;
+  background: transparent;
+}
+
+body .nomo-scroll-wrapper .nomo-game-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+body .nomo-scroll-wrapper .nomo-game-rules > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 16px 5px 16px 5px;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-tile-sm);
+  color: var(--nomo-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body .nomo-scroll-wrapper .nomo-game-rules b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff3b0, #f5d259);
+  border: 1px solid rgba(18, 61, 102, 0.25);
+  outline: none;
+  color: #164c94;
+  box-shadow: var(--neu-tile-sm);
+  font: 600 13px 'Fredoka', sans-serif;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-game-rules b {
+  background: linear-gradient(145deg, #3c4d2e, #24382a);
+  border-color: rgba(209, 250, 140, 0.35);
+  color: #d1fa8c;
+}
+
+body .nomo-scroll-wrapper .nomo-start-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  border-radius: 22px 8px 22px 8px;
+  background: var(--neu-surface-inset);
+  border: 1px dashed color-mix(in srgb, var(--nomo-aqua) 42%, transparent);
+  box-shadow: var(--neu-well-sm);
+  text-align: left;
+}
+
+body .nomo-scroll-wrapper .nomo-start-row > div strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--nomo-ink);
+}
+
+body .nomo-scroll-wrapper .nomo-start-row .nomo-burmese-intro {
+  margin-top: 4px;
+  font-size: 12px !important;
+  font-weight: 600;
+  color: var(--nomo-muted);
+}
+
+/* Sculpted Primary, Secondary & Chip Buttons */
+body .nomo-scroll-wrapper .nomo-button-3d-primary,
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-button-3d-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 52px;
+  padding: 13px 28px;
+  border-radius: 18px 7px 18px 7px;
+  color: #f6ffde;
+  text-shadow: 0 1px 2px rgba(10, 32, 72, 0.45);
+  letter-spacing: 0.01em;
+  background: linear-gradient(145deg, #2c65e0 0%, #2456c6 52%, #166ea0 100%);
+  border: 1px solid rgba(16, 54, 107, 0.55);
+  border-top-color: rgba(137, 233, 255, 0.58);
+  border-left-color: rgba(137, 233, 255, 0.44);
+  box-shadow:
+    -4px -4px 10px var(--neu-light-near),
+    6px 8px 18px var(--neu-dark-near),
+    0 6px 20px rgba(36, 86, 198, 0.28),
+    inset 2px 2px 5px rgba(168, 240, 255, 0.34),
+    inset -2px -3px 7px rgba(12, 40, 96, 0.42);
+  transition: transform .22s var(--neu-ease), box-shadow .22s var(--neu-ease), background .22s ease, border-color .22s ease;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-button-3d-primary,
+body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-button-3d-primary {
+  background: linear-gradient(145deg, #2b68d8 0%, #1d57ad 54%, #157794 100%);
+  border-color: rgba(8, 28, 56, 0.72);
+  border-top-color: rgba(137, 233, 255, 0.46);
+  border-left-color: rgba(137, 233, 255, 0.36);
+  box-shadow:
+    -4px -4px 10px var(--neu-light-near),
+    6px 8px 18px rgba(2, 8, 18, 0.8),
+    0 6px 20px rgba(40, 217, 208, 0.22),
+    inset 2px 2px 5px rgba(168, 240, 255, 0.28),
+    inset -2px -3px 7px rgba(6, 20, 48, 0.5);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary::before,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-button-3d-primary::before {
+  display: none;
+  content: none;
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.3) 50%, transparent 78%);
+  transform: translateX(-140%);
+  transition: transform .52s var(--neu-ease);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary > span {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform .22s var(--neu-ease);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary:hover:not(:disabled),
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-button-3d-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, #3570eb 0%, #2762d6 52%, #1982b8 100%);
+  border-top-color: rgba(168, 242, 255, 0.72);
+  border-left-color: rgba(168, 242, 255, 0.56);
+  box-shadow:
+    -5px -5px 12px var(--neu-light-near),
+    8px 11px 22px var(--neu-dark-near),
+    0 10px 26px rgba(39, 130, 214, 0.38),
+    inset 2px 2px 6px rgba(190, 246, 255, 0.42),
+    inset -2px -3px 7px rgba(12, 40, 96, 0.34);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary:hover:not(:disabled)::after {
+  transform: translateX(140%);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary:hover:not(:disabled) > span {
+  transform: translateX(2px);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary:active:not(:disabled),
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-button-3d-primary:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.985);
+  background: linear-gradient(145deg, #1f4db4 0%, #1a439b 52%, #125882 100%);
+  box-shadow:
+    -2px -2px 6px var(--neu-light-near),
+    2px 3px 8px var(--neu-dark-near),
+    0 2px 10px rgba(36, 86, 198, 0.22),
+    inset 3px 3px 8px rgba(10, 30, 74, 0.48),
+    inset -2px -2px 5px rgba(168, 240, 255, 0.22);
+  transition-duration: .08s;
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary:disabled,
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-button-3d-primary:disabled {
+  transform: none;
+  background: var(--neu-surface-inset);
+  color: var(--nomo-muted);
+  text-shadow: none;
+  border-color: var(--neu-edge-dark);
+  box-shadow: var(--neu-well-sm);
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-primary:disabled::after {
+  display: none;
+}
+
+body .nomo-scroll-wrapper .nomo-button-3d-secondary,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-button-3d-secondary,
+body .nomo-scroll-wrapper .nomo-chip-3d,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-chip-3d {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 18px 6px 18px 6px;
+  background: linear-gradient(145deg, #fff3b0, #f5d259);
+  color: #3e4520;
+  box-shadow: var(--neu-tile-sm);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), background .2s ease, border-color .2s ease;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-button-3d-secondary,
+body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-button-3d-secondary,
+body.dark .nomo-scroll-wrapper .nomo-chip-3d,
+body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-chip-3d {
+  background: linear-gradient(145deg, #3c4d2e, #24382a);
+  color: #ffe16d;
+}
+
+body .nomo-scroll-wrapper :is(.nomo-button-3d-secondary, .nomo-chip-3d):hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: var(--neu-tile-sm-hover);
+}
+
+body:not(.dark) .nomo-scroll-wrapper :is(.nomo-button-3d-secondary, .nomo-chip-3d):hover:not(:disabled) {
+  background: linear-gradient(145deg, #fff8cc, #f8da72);
+}
+
+body .nomo-scroll-wrapper :is(.nomo-button-3d-secondary, .nomo-chip-3d):active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--neu-well-sm);
+  transition-duration: .09s;
+}
+
+/* Cards, Tickets & Lobby Cartridge */
+body .nomo-scroll-wrapper .nomo-ticket-frame {
+  display: none;
+}
+
+body .nomo-scroll-wrapper .nomo-card,
+body .nomo-scroll-wrapper .nomo-card-ice,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-card,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-card-ice,
+body .nomo-scroll-wrapper .nomo-ticket[data-arcade-panel],
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-ticket {
+  background: var(--neu-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 30px 10px 30px 10px;
+  box-shadow: var(--neu-card-lg);
+  color: var(--nomo-ink);
+}
+
+body .nomo-scroll-wrapper .nomo-card:hover,
+body .nomo-scroll-wrapper .nomo-card-ice:hover,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-ticket:hover {
+  transform: none;
+  border-width: 1px;
+  border-color: var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-card-lg);
+}
+
+body .nomo-scroll-wrapper .nomo-card h2,
+body .nomo-scroll-wrapper .nomo-card-ice h2 {
+  color: var(--nomo-accent);
+}
+
+body:not(.dark) .nomo-scroll-wrapper .nomo-card h2,
+body:not(.dark) .nomo-scroll-wrapper .nomo-card-ice h2 {
+  color: #164c94;
+}
+
+body.dark .nomo-scroll-wrapper .nomo-card h2,
+body.dark .nomo-scroll-wrapper .nomo-card-ice h2 {
+  color: #d1fa8c;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="lobby"].nomo-lobby-ticket {
+  padding: 0;
+  overflow: hidden;
+  scroll-margin-top: 85px;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="lobby"] > div.nomo-form-bar,
+body:not(.dark) .nomo-scroll-wrapper [data-arcade-panel="lobby"] > div.nomo-form-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 28px;
+  background: linear-gradient(90deg, #164c94, #1b65a6, #164c94);
+  color: #f0ffec;
+  border-bottom: 1px solid var(--neu-edge-dark);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel="lobby"] > div.nomo-form-bar {
+  background: linear-gradient(90deg, #103960, #165479, #103960);
+  color: #e4fff3;
+  border-bottom: 1px solid var(--neu-edge-dark);
+}
+
+body .nomo-scroll-wrapper .nomo-form-bar > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 18px 'Fredoka', sans-serif;
+}
+
+body .nomo-scroll-wrapper .nomo-form-bar b {
+  color: #ffdf71;
+  font-size: 19px;
+}
+
+body .nomo-scroll-wrapper .nomo-form-bar > small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9be8e0;
+}
+
+body .nomo-scroll-wrapper .nomo-lobby-body {
+  padding: 28px 30px 32px;
+}
+
+body .nomo-scroll-wrapper .nomo-lobby-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px dashed var(--neu-border);
+}
+
+body .nomo-scroll-wrapper .nomo-lobby-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #2b66d9, #177da8);
+  color: #f0ffec;
+  border: 1px solid rgba(137, 233, 255, 0.45);
+  box-shadow: var(--neu-tile-sm);
+}
+
+/* Segmented Trays with Sliding Spring Pills */
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-lobby-tabs,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-filter-tray,
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-results-tabs {
+  background: var(--neu-surface-inset);
+  border: 1px solid var(--neu-border);
+  box-shadow: var(--neu-well-sm);
+  border-radius: 18px;
+  padding: 5px;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] :is(.nomo-lobby-tabs, .nomo-filter-tray, .nomo-results-tabs) button.nomo-tab-btn {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 13px;
+  min-height: 44px;
+  background: transparent;
+  box-shadow: none;
+  font-family: 'Quicksand', 'Padauk', sans-serif;
+  font-weight: 800;
+  color: var(--nomo-muted);
+  transition: color .18s ease, background-color .18s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] :is(.nomo-lobby-tabs, .nomo-filter-tray, .nomo-results-tabs) button.nomo-tab-btn:not([aria-pressed="true"]):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--nomo-paper) 50%, transparent);
+  color: var(--nomo-ink);
+  transform: none;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] :is(.nomo-lobby-tabs, .nomo-filter-tray, .nomo-results-tabs) button.nomo-tab-btn[aria-pressed="true"] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #214414;
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] :is(.nomo-lobby-tabs, .nomo-filter-tray, .nomo-results-tabs) button.nomo-tab-btn[aria-pressed="true"] {
+  color: #f2ffd8;
+}
+
+body .nomo-scroll-wrapper .nomo-tab-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #d8f976, #b9e84c);
+  box-shadow: 0 3px 10px rgba(91, 133, 41, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+body.dark .nomo-scroll-wrapper .nomo-tab-active-pill {
+  background: linear-gradient(145deg, #4b7934, #325928);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(209, 250, 140, 0.3);
+}
+
+body .nomo-scroll-wrapper .nomo-tab-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Inputs & Selects */
+body .nomo-scroll-wrapper [data-arcade-panel] label {
+  color: var(--nomo-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] :is(input:not([type=range]), select) {
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--neu-surface-inset);
+  color: var(--nomo-ink);
+  border: 1px solid transparent;
+  box-shadow: var(--neu-well-sm);
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] :is(input:not([type=range]), select):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--nomo-aqua) 45%, transparent);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] :is(input:not([type=range]), select):focus-visible {
+  border-color: var(--nomo-accent);
+  box-shadow: var(--neu-well-sm), 0 0 0 2.5px color-mix(in srgb, var(--nomo-accent) 24%, transparent);
+  outline: none;
+}
+
+body .nomo-scroll-wrapper #nomo-room-code[readonly] {
+  background: linear-gradient(145deg, #e7fcc2, #d4f49d);
+  border: 1px dashed rgba(91, 133, 41, 0.55);
+  color: #2f4d13;
+  letter-spacing: 2px;
+  font-size: 18px;
+}
+
+body.dark .nomo-scroll-wrapper #nomo-room-code[readonly] {
+  background: linear-gradient(145deg, #27442a, #1d3626);
+  border-color: rgba(166, 215, 95, 0.45);
+  color: #ddffb6;
+}
+
+/* Room Header, Stage Stepper & QR Invite Well */
+body .nomo-scroll-wrapper .nomo-room-header {
+  border-radius: 22px 8px 22px 8px;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-card-md);
+}
+
+body .nomo-scroll-wrapper .nomo-room-code-pill {
+  padding: 6px 12px;
+  border-radius: 11px;
+  background: var(--neu-surface-inset);
+  border: 1px solid var(--neu-border);
+  box-shadow: var(--neu-well-sm);
+  color: var(--nomo-ink);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-stepper {
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-well-sm);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-step {
+  position: relative;
+  isolation: isolate;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--nomo-muted);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-step.is-active {
+  color: #ffffff;
+}
+
+body .nomo-scroll-wrapper .nomo-stage-step.is-done {
+  color: var(--nomo-aqua);
+}
+
+body .nomo-scroll-wrapper .nomo-stage-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #27cbd1, #177da8);
+  box-shadow: 0 3px 10px rgba(23, 125, 168, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-leave-btn {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 14px 5px 14px 5px;
+  background: var(--neu-surface);
+  color: var(--nomo-ink);
+  box-shadow: var(--neu-tile-sm);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), background .2s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-leave-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--neu-surface-hover);
+  box-shadow: var(--neu-tile-sm-hover);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-leave-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--neu-well-sm);
+}
+
+body .nomo-scroll-wrapper .nomo-qr-well {
+  display: inline-block;
+  padding: 12px;
+  border-radius: 22px 8px 22px 8px;
+  background: var(--neu-surface-inset);
+  border: 1px solid var(--neu-border);
+  box-shadow: var(--neu-well);
+}
+
+/* Question Selection: Slots, Category Pills, Question Cards, Modal & Sticky Dock */
+body .nomo-scroll-wrapper .nomo-pick-tools {
+  border-radius: 24px 8px 24px 8px;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button[data-filled] {
+  border-radius: 14px;
+  border: 1px dashed var(--neu-border);
+  background: var(--neu-surface-inset);
+  color: var(--nomo-muted);
+  box-shadow: var(--neu-well-sm);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), border-color .2s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button[data-filled="false"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--nomo-aqua);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button[data-filled="true"] {
+  border-style: solid;
+  border-color: rgba(91, 133, 41, 0.55);
+  background: linear-gradient(145deg, #dffb8e, #bde852);
+  color: #214414;
+  box-shadow: var(--neu-tile-sm);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] button[data-filled="true"] {
+  border-color: rgba(166, 215, 95, 0.6);
+  background: linear-gradient(145deg, #4f7e38, #355b29);
+  color: #efffd2;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-cat-pill,
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-reset-btn,
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-mini-btn {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 15px 5px 15px 5px;
+  background: var(--neu-surface);
+  color: var(--nomo-ink);
+  box-shadow: var(--neu-tile-sm);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), background .2s ease, border-color .2s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-cat-pill:not([aria-pressed="true"]):hover:not(:disabled),
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-reset-btn:hover:not(:disabled),
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-mini-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  background: var(--neu-surface-hover);
+  box-shadow: var(--neu-tile-sm-hover);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-cat-pill[aria-pressed="true"] {
+  transform: none;
+  border: 1.5px solid rgba(91, 133, 41, 0.65);
+  background: linear-gradient(145deg, #d8f976, #eefed0);
+  color: #264818;
+  box-shadow: var(--neu-well-sm), 0 0 12px rgba(105, 149, 60, 0.2);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] button.nomo-cat-pill[aria-pressed="true"] {
+  border-color: rgba(166, 215, 95, 0.7);
+  background: linear-gradient(145deg, #355c31, #244029);
+  color: #edffd0;
+  box-shadow: var(--neu-well-sm), 0 0 12px rgba(166, 215, 95, 0.22);
+}
+
+/* Question Cards: Unselected lifts, Selected stays carved */
+body .nomo-scroll-wrapper [data-arcade-panel] [data-chosen] {
+  border-radius: 24px 8px 24px 8px;
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  background: var(--neu-surface);
+  box-shadow: var(--neu-tile);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), background .2s ease, border-color .2s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] [data-chosen="false"]:hover {
+  transform: translateY(-2px);
+  background: var(--neu-surface-hover);
+  border-color: color-mix(in srgb, var(--nomo-aqua) 45%, var(--neu-edge-dark));
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-tile-hover);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] [data-chosen="false"]:active {
+  transform: translateY(1px);
+  box-shadow: var(--neu-well);
+  transition-duration: .09s;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] [data-chosen="true"] {
+  transform: none;
+  border: 1.5px solid rgba(91, 133, 41, 0.65);
+  background: linear-gradient(145deg, #d7f789, #eeffd4);
+  box-shadow: var(--neu-well), 0 0 14px rgba(105, 149, 60, 0.22);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] [data-chosen="true"] {
+  border-color: rgba(166, 215, 95, 0.68);
+  background: linear-gradient(145deg, #2d5533, #1f3c2d);
+  box-shadow: var(--neu-well), 0 0 16px rgba(166, 215, 95, 0.2);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] [data-chosen="true"]:hover {
+  transform: none;
+  border-color: rgba(91, 133, 41, 0.85);
+}
+
+/* Modal & Quiz Option Buttons: Unselected lifts, Selected stays carved */
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-option-btn {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 10px 22px 22px 10px;
+  border-left-width: 5px;
+  background: var(--neu-surface);
+  color: var(--nomo-ink);
+  box-shadow: var(--neu-tile);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease), background .2s ease, border-color .2s ease;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-option-btn:not([aria-pressed="true"]):hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--neu-surface-hover);
+  border-color: color-mix(in srgb, var(--nomo-aqua) 48%, var(--neu-edge-dark));
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--nomo-aqua);
+  box-shadow: var(--neu-tile-hover);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-option-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--neu-well);
+  transition-duration: .09s;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] button.nomo-option-btn[aria-pressed="true"] {
+  transform: none;
+  border: 1.5px solid rgba(91, 133, 41, 0.7);
+  border-left-width: 5px;
+  background: linear-gradient(145deg, #d7f878, #edffd0);
+  color: #264818;
+  box-shadow: var(--neu-well), 0 0 14px rgba(105, 149, 60, 0.24);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] button.nomo-option-btn[aria-pressed="true"] {
+  border-color: rgba(166, 215, 95, 0.72);
+  background: linear-gradient(145deg, #355c31, #244029);
+  color: #edffd0;
+  box-shadow: var(--neu-well), 0 0 14px rgba(166, 215, 95, 0.24);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-option-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff3b0, #f5d259);
+  border: 1px solid rgba(18, 61, 102, 0.24);
+  color: #164c94;
+  box-shadow: var(--neu-tile-sm);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-option-letter {
+  background: linear-gradient(145deg, #3c4d2e, #24382a);
+  border-color: rgba(209, 250, 140, 0.35);
+  color: #ffe16d;
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] .nomo-option-btn[aria-pressed="true"] .nomo-option-letter {
+  background: #2c4814;
+  color: #edffd0;
+  border-color: transparent;
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel] .nomo-option-btn[aria-pressed="true"] .nomo-option-letter {
+  background: #d1fa8c;
+  color: #1a3812;
+}
+
+/* Sticky Bottom Action Dock */
+body .nomo-scroll-wrapper [data-arcade-panel] .fixed.bottom-0 {
+  background: color-mix(in srgb, var(--nomo-bg) 86%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-top: 1px solid var(--neu-edge-light);
+  box-shadow: 0 -8px 24px var(--depth-ambient);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel] .fixed.bottom-0 :is(.text-slate-500, .text-slate-800, .dark\:text-slate-100, .dark\:text-slate-400) {
+  color: var(--nomo-ink);
+}
+
+/* Results: Sculpted Score Medallion, Player Cards & Breakdown */
+body .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-score-ring {
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 58%, #f3fffc, #cdece7 82%);
+  border: 2px solid color-mix(in srgb, var(--nomo-aqua) 45%, var(--neu-edge-light));
+  box-shadow:
+    -7px -7px 14px var(--neu-light-near),
+    -12px -12px 24px var(--neu-light-far),
+    8px 8px 16px var(--neu-dark-near),
+    14px 14px 28px var(--neu-dark-far),
+    inset 5px 5px 12px var(--neu-dark-near),
+    inset -5px -5px 12px var(--neu-light-near);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-score-ring {
+  background: radial-gradient(circle at 50% 58%, #1d496b, #0c263d 82%);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-player-score-card {
+  border-radius: 26px 8px 26px 8px;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-card-md);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-player-score-card.is-winner {
+  border-color: rgba(91, 133, 41, 0.58);
+  background: linear-gradient(145deg, #f2ffda, #d7f2ba);
+}
+
+body.dark .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-player-score-card.is-winner {
+  border-color: rgba(166, 215, 95, 0.62);
+  background: linear-gradient(145deg, #2b4d34, #1c3528);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-player-score-avatar {
+  border-radius: 50%;
+  background: var(--neu-surface-inset);
+  border: 1px solid var(--neu-edge-dark);
+  box-shadow: var(--neu-well-sm);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="results"] .nomo-breakdown-item {
+  border-radius: 18px 6px 18px 6px;
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  box-shadow: var(--neu-tile-sm);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="results"] > div:last-child > a {
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 16px 5px 16px 5px;
+  background: var(--neu-surface);
+  color: var(--nomo-ink);
+  box-shadow: var(--neu-tile-sm);
+  transition: transform .2s var(--neu-ease), box-shadow .2s var(--neu-ease);
+}
+
+body .nomo-scroll-wrapper [data-arcade-panel="results"] > div:last-child > a:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--neu-tile-sm-hover);
+}
+
+body .nomo-scroll-wrapper [role=alert] {
+  border: 1px solid rgba(211, 164, 61, 0.55);
+  border-left-width: 5px;
+  background: linear-gradient(145deg, #fff6cf, #fbe79a);
+  color: #6b4714;
+  border-radius: 6px 18px 6px 18px;
+  box-shadow: var(--neu-tile-sm);
+}
+
+body.dark .nomo-scroll-wrapper [role=alert] {
+  background: linear-gradient(145deg, #4b3b19, #352911);
+  color: #ffe8a3;
+  border-color: rgba(240, 192, 82, 0.55);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 700px) {
+  body .nomo-scroll-wrapper {
+    --neu-card-lg:
+      -4px -4px 9px var(--neu-light-near),
+      -8px -8px 16px var(--neu-light-far),
+      5px 5px 10px var(--neu-dark-near),
+      10px 10px 20px var(--neu-dark-far),
+      inset 1.5px 1.5px 5px var(--neu-cushion-light),
+      inset -2px -2px 6px var(--neu-cushion-dark);
+    --neu-card-md:
+      -3.5px -3.5px 8px var(--neu-light-near),
+      4px 4px 9px var(--neu-dark-near),
+      8px 8px 16px var(--neu-dark-far),
+      inset 1.5px 1.5px 4px var(--neu-cushion-light),
+      inset -2px -2px 5px var(--neu-cushion-dark);
+    --neu-tile:
+      -3px -3px 6px var(--neu-light-near),
+      3.5px 3.5px 7px var(--neu-dark-near),
+      inset 1px 1px 3px var(--neu-cushion-light),
+      inset -1.5px -1.5px 4px var(--neu-cushion-dark);
+  }
+  body .nomo-scroll-wrapper .nomo-stage {
+    height: 310px;
+    grid-template-columns: 1fr;
+    grid-template-rows: 36px 1fr auto;
+    padding: 34px 10px 12px;
+  }
+  body .nomo-scroll-wrapper .nomo-stage-ticket {
+    top: 8px;
+    left: 10px;
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+  body .nomo-scroll-wrapper .nomo-stage-boop {
+    width: 196px;
+    grid-area: 2 / 1;
+    justify-self: center;
+  }
+  body .nomo-scroll-wrapper .nomo-stage-speech {
+    grid-area: 1 / 1;
+    place-self: center;
+    margin: 0;
+    max-width: none;
+  }
+  body .nomo-scroll-wrapper .nomo-stage-speech > span {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  body .nomo-scroll-wrapper .nomo-control-deck {
+    padding: 16px 14px 18px;
+  }
+  body .nomo-scroll-wrapper .nomo-game-rules {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  body .nomo-scroll-wrapper .nomo-start-row {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+  body .nomo-scroll-wrapper .nomo-enter {
+    width: 100%;
+    justify-content: center;
+  }
+  body .nomo-scroll-wrapper [data-arcade-panel="lobby"].nomo-lobby-ticket {
+    padding: 0;
+  }
+  body .nomo-scroll-wrapper .nomo-lobby-body {
+    padding: 20px 18px 24px;
+  }
+  body .nomo-scroll-wrapper [data-arcade-panel="lobby"] > div.nomo-form-bar {
+    padding: 12px 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  body .nomo-scroll-wrapper [data-arcade-panel="lobby"].nomo-lobby-ticket {
+    padding: 0;
+  }
+  body .nomo-scroll-wrapper .nomo-lobby-body {
+    padding: 18px 14px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .nomo-scroll-wrapper {
+    scroll-behavior: auto !important;
+    background-position: 0 0, 0 0, 0 0, 19px 27px !important;
+  }
+  body .nomo-scroll-wrapper :is(
+    .glass-nav,
+    .nomo-stage-sky,
+    .nomo-stage-boop,
+    .nomo-theme-btn,
+    .nomo-back-link,
+    .arcade-audio > button,
+    .nomo-button-3d-primary,
+    .nomo-button-3d-primary > span,
+    .nomo-button-3d-secondary,
+    .nomo-chip-3d,
+    .nomo-tab-btn,
+    [data-chosen],
+    .nomo-option-btn,
+    .nomo-cat-pill,
+    .nomo-leave-btn
+  ) {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  body .nomo-scroll-wrapper :is(.nomo-stage-chart, .nomo-stage-stars, .nomo-stage-halo, .nomo-stage-ticket, .nomo-stage-name, .nomo-next-float) {
+    animation: none !important;
+    transform: none !important;
+  }
+  body .nomo-scroll-wrapper .nomo-button-3d-primary::after {
+    display: none !important;
+  }
+}

@@ -1,52 +1,468 @@
-.nomo-soon { --soon-bg: #edf6f5; --soon-paper: #fffef9; --soon-ink: #263f49; --soon-muted: #526973; --soon-line: #9bb7b9; --soon-art: #c9e6df; height: 100dvh; overflow: auto; background: var(--soon-bg); color: var(--soon-ink); font-family: 'Quicksand', 'Padauk', sans-serif; }
-body.dark .nomo-soon { --soon-bg: #172a32; --soon-paper: #203740; --soon-ink: #edf7f4; --soon-muted: #b6ccce; --soon-line: #557980; --soon-art: #2b5558; color-scheme: dark; }
-.nomo-soon *, .nomo-soon *::before, .nomo-soon *::after { box-sizing: border-box; }
-.nomo-soon a:focus-visible { outline: 3px solid #a75bc1; outline-offset: 6px; }
-.nomo-soon-header { width: min(1180px, 100%); margin: auto; padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.nomo-soon-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--soon-ink); font: 500 27px 'Fredoka', sans-serif; text-decoration: none; white-space: nowrap; }
-.nomo-soon-brand span { color: #7d5ca5; font-size: 21px; }
-.nomo-soon-header-note { color: var(--soon-muted); font-size: 12px; font-weight: 600; }
-.nomo-soon-main { width: min(1100px, 100%); min-height: calc(100dvh - 91px); margin: auto; padding: 38px 40px 24px; display: flex; flex-direction: column; justify-content: center; }
-.nomo-soon-ticket { display: grid; grid-template-columns: .95fr 1.05fr; background: var(--soon-paper); border: 2px solid var(--soon-line); border-radius: 28px; box-shadow: 0 8px 0 var(--soon-line); overflow: hidden; }
-.nomo-soon-art { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 38px 30px 45px; background-color: var(--soon-art); background-image: radial-gradient(#ffffff65 1px, transparent 1px); background-size: 20px 20px; border-right: 2px dashed var(--soon-line); }
-.nomo-soon-ticket-label { font-size: 13px; font-weight: 700; }
-.nomo-soon-machine { width: min(280px, 100%); background: #fff8df; border: 3px solid #385f68; border-radius: 38px 38px 15px 15px; box-shadow: 0 10px 0 #385f6833; color: #294b56; transform: rotate(-3deg); }
-.nomo-soon-marquee { display: flex; align-items: center; justify-content: space-between; padding: 14px 23px; font: 500 34px 'Fredoka', sans-serif; border-bottom: 3px solid #385f68; }
-.nomo-soon-marquee span { font-size: 20px; color: #9a6789; }
-.nomo-soon-screen { position: relative; padding: 32px 20px 24px; margin: 15px; background: #d5edf1; border: 2px solid #60868d; border-radius: 20px 20px 10px 10px; }
-.nomo-soon-screen video { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #60868d; object-fit: cover; background: #fff; }
-.nomo-soon-spark { position: absolute; font-size: 26px; z-index: 1; }
-.nomo-soon-spark-one { left: 6px; top: 15px; }.nomo-soon-spark-two { right: 7px; bottom: 12px; color: #8b5984; }
-.nomo-soon-speech { position: absolute; top: -6px; right: -24px; background: #fffef9; border: 2px solid #385f68; padding: 9px 12px; border-radius: 13px 13px 13px 2px; font: 400 15px 'Fredoka', sans-serif; transform: rotate(8deg); }
-.nomo-soon-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: 52px; padding: 0 23px 12px; }
-.nomo-soon-controls > span:not(:first-child) { width: 23px; height: 13px; border: 2px solid #385f68; background: #b5cee4; border-radius: 50%; box-shadow: 0 3px 0 #385f68; }
-.nomo-soon-controls > span:last-child { background: #e5acc8; }
-.nomo-soon-joystick { width: 35px; height: 10px; border-radius: 50%; background: #385f68; margin-right: auto; position: relative; }
-.nomo-soon-joystick::before { content: ''; position: absolute; width: 5px; height: 20px; background: #385f68; bottom: 3px; left: 15px; }
-.nomo-soon-joystick::after { content: ''; position: absolute; width: 19px; height: 19px; border-radius: 50%; border: 2px solid #385f68; background: #e5acc8; bottom: 17px; left: 8px; }
-.nomo-soon-hanging-sign { display: inline-flex; align-items: center; gap: 9px; padding: 10px 20px; background: #fff8df; border: 2px solid #385f68; box-shadow: 0 3px 0 #385f6826; border-radius: 8px; color: #294b56; font-weight: 700; font-size: 13px; transform: rotate(3deg); }
-.nomo-soon-copy { padding: clamp(28px, 4vw, 52px); align-self: center; }
-.nomo-soon-status { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--soon-muted); }
-.nomo-soon-status > span { width: 7px; height: 7px; background: #a76c92; border-radius: 50%; flex-shrink: 0; }
-.nomo-soon-copy h1 { margin: 20px 0; font: 500 clamp(42px, 5vw, 65px)/1.03 'Fredoka', sans-serif; letter-spacing: -1.6px; }
-.nomo-soon-copy p { max-width: 39ch; margin: 17px 0 0; font-size: 14px; line-height: 1.85; color: var(--soon-muted); }
-.nomo-soon-copy .nomo-soon-lead { color: var(--soon-ink); font-size: 17px; line-height: 1.55; font-weight: 700; }
-.nomo-soon-copy .nomo-soon-burmese { font-family: 'Padauk', 'Myanmar Text', sans-serif; font-size: 17px; line-height: 1.9; }
-.nomo-soon-cta { display: flex; width: fit-content; align-items: center; gap: 13px; min-height: 50px; padding: 12px 21px; margin-top: 27px; background: #7350a4; border: 2px solid #503771; box-shadow: 0 4px 0 #503771; border-radius: 12px; color: #fff; text-decoration: none; font: 500 18px 'Fredoka', sans-serif; transition: transform .15s, box-shadow .15s; }
-.nomo-soon-cta:hover { transform: translateY(-2px); }.nomo-soon-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #503771; }
-.nomo-soon-cta > span { font-size: 23px; }
-.nomo-soon-available { display: block; font-size: 11px; line-height: 1.7; color: var(--soon-muted); margin-top: 15px; }
-.nomo-soon-footer { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 27px 3px 8px; font-size: 11px; line-height: 1.8; color: var(--soon-muted); }
-.nomo-soon-footer > span:last-child { font-size: 18px; white-space: nowrap; }
-@media (max-width: 700px) {
-  .nomo-soon-header { padding: 21px 22px; }.nomo-soon-header-note { display: none; }
-  .nomo-soon-main { padding: 12px 20px 24px; min-height: calc(100dvh - 75px); }
-  .nomo-soon-ticket { grid-template-columns: 1fr; border-radius: 23px; }
-  .nomo-soon-art { padding: 22px 25px 26px; gap: 17px; border-right: 0; border-bottom: 2px dashed var(--soon-line); }
-  .nomo-soon-machine { width: 190px; border-radius: 27px 27px 12px 12px; }
-  .nomo-soon-marquee { font-size: 25px; padding: 8px 18px; }.nomo-soon-screen { margin: 10px; padding: 20px 15px 10px; }
-  .nomo-soon-speech { font-size: 12px; padding: 7px 10px; }.nomo-soon-controls { height: 38px; padding: 0 17px 10px; }
-  .nomo-soon-copy { padding: 30px 26px 34px; }.nomo-soon-copy h1 { font-size: clamp(42px, 10vw, 60px); }
-  .nomo-soon-cta { width: 100%; justify-content: center; }.nomo-soon-footer { align-items: flex-start; }
+.nomo-soon {
+  --soon-bg: #edf6f5;
+  --soon-paper: #fffef9;
+  --soon-ink: #263f49;
+  --soon-muted: #526973;
+  --soon-line: #9bb7b9;
+  --soon-art: #c9e6df;
+  --neu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --neu-surface: linear-gradient(145deg, #ffffff, #e3f1ef);
+  --neu-surface-inset: linear-gradient(145deg, #d0e7e4, #f7fcfb);
+  --neu-light-near: rgba(255, 255, 255, 0.9);
+  --neu-light-far: rgba(255, 255, 255, 0.65);
+  --neu-dark-near: rgba(38, 63, 73, 0.19);
+  --neu-dark-far: rgba(38, 63, 73, 0.12);
+  --neu-cushion-light: rgba(255, 255, 255, 0.72);
+  --neu-cushion-dark: rgba(38, 63, 73, 0.1);
+  --neu-edge-light: rgba(255, 255, 255, 0.85);
+  --neu-edge-dark: rgba(56, 95, 104, 0.2);
+  --neu-card-lg:
+    -6px -6px 12px var(--neu-light-near),
+    -12px -12px 24px var(--neu-light-far),
+    7px 7px 14px var(--neu-dark-near),
+    14px 14px 28px var(--neu-dark-far),
+    inset 2px 2px 6px var(--neu-cushion-light),
+    inset -3px -3px 7px var(--neu-cushion-dark);
+  --neu-card-md:
+    -5px -5px 10px var(--neu-light-near),
+    6px 6px 12px var(--neu-dark-near),
+    11px 11px 22px var(--neu-dark-far),
+    inset 2px 2px 5px var(--neu-cushion-light),
+    inset -2.5px -2.5px 6px var(--neu-cushion-dark);
+  --neu-tile-sm:
+    -3px -3px 6px var(--neu-light-near),
+    3.5px 3.5px 7px var(--neu-dark-near),
+    inset 1px 1px 3px var(--neu-cushion-light),
+    inset -1.5px -1.5px 4px var(--neu-cushion-dark);
+  --neu-well:
+    inset 4px 4px 9px var(--neu-dark-near),
+    inset -4px -4px 9px var(--neu-light-near);
+  height: 100dvh;
+  overflow: auto;
+  background-color: var(--soon-bg);
+  background-image:
+    radial-gradient(ellipse at 14% 12%, rgba(201, 230, 223, 0.55), transparent 46%),
+    radial-gradient(rgba(155, 183, 185, 0.28) 1px, transparent 1.2px);
+  background-size: 100% 100%, 34px 34px;
+  color: var(--soon-ink);
+  font-family: 'Quicksand', 'Padauk', sans-serif;
 }
-@media (prefers-reduced-motion: reduce) { .nomo-soon-cta { transition: none; }.nomo-soon-cta:hover, .nomo-soon-cta:active { transform: none; } }
+
+body.dark .nomo-soon {
+  --soon-bg: #172a32;
+  --soon-paper: #203740;
+  --soon-ink: #edf7f4;
+  --soon-muted: #b6ccce;
+  --soon-line: #557980;
+  --soon-art: #2b5558;
+  --neu-surface: linear-gradient(145deg, #25404b, #172b33);
+  --neu-surface-inset: linear-gradient(145deg, #13232a, #213943);
+  --neu-light-near: rgba(58, 102, 114, 0.44);
+  --neu-light-far: rgba(45, 82, 94, 0.24);
+  --neu-dark-near: rgba(4, 12, 16, 0.82);
+  --neu-dark-far: rgba(2, 8, 12, 0.62);
+  --neu-cushion-light: rgba(237, 247, 244, 0.08);
+  --neu-cushion-dark: rgba(4, 12, 16, 0.48);
+  --neu-edge-light: rgba(237, 247, 244, 0.13);
+  --neu-edge-dark: rgba(4, 12, 16, 0.62);
+  background-image:
+    radial-gradient(ellipse at 14% 12%, rgba(43, 85, 88, 0.45), transparent 46%),
+    radial-gradient(rgba(182, 204, 206, 0.16) 1px, transparent 1.2px);
+  color-scheme: dark;
+}
+
+.nomo-soon *,
+.nomo-soon *::before,
+.nomo-soon *::after {
+  box-sizing: border-box;
+}
+
+.nomo-soon a:focus-visible {
+  outline: 3px solid #a75bc1;
+  outline-offset: 6px;
+}
+
+.nomo-soon-header {
+  width: min(1180px, 100%);
+  margin: auto;
+  padding: 28px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nomo-soon-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--soon-ink);
+  font: 500 27px 'Fredoka', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nomo-soon-brand span {
+  color: #7d5ca5;
+  font-size: 21px;
+}
+
+.nomo-soon-header-note {
+  color: var(--soon-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nomo-soon-main {
+  width: min(1100px, 100%);
+  min-height: calc(100dvh - 91px);
+  margin: auto;
+  padding: 38px 40px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.nomo-soon-ticket {
+  display: grid;
+  grid-template-columns: .95fr 1.05fr;
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-edge-dark);
+  border-top-color: var(--neu-edge-light);
+  border-left-color: var(--neu-edge-light);
+  border-radius: 34px 12px 34px 12px;
+  box-shadow: var(--neu-card-lg);
+  overflow: hidden;
+}
+
+.nomo-soon-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 38px 30px 45px;
+  background-color: var(--soon-art);
+  background-image: radial-gradient(#ffffff65 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-right: 1.5px dashed var(--soon-line);
+}
+
+.nomo-soon-ticket-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nomo-soon-machine {
+  width: min(280px, 100%);
+  background: linear-gradient(145deg, #fffbef, #f5ead0);
+  border: 1.5px solid rgba(56, 95, 104, 0.45);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  border-left-color: rgba(255, 255, 255, 0.78);
+  border-radius: 38px 38px 18px 18px;
+  box-shadow: var(--neu-card-md);
+  color: #294b56;
+  transform: rotate(-3deg);
+}
+
+.nomo-soon-marquee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 23px;
+  font: 500 34px 'Fredoka', sans-serif;
+  border-bottom: 1.5px solid rgba(56, 95, 104, 0.3);
+}
+
+.nomo-soon-marquee span {
+  font-size: 20px;
+  color: #9a6789;
+}
+
+.nomo-soon-screen {
+  position: relative;
+  padding: 32px 20px 24px;
+  margin: 15px;
+  background: #d5edf1;
+  border: 1px solid rgba(96, 134, 141, 0.4);
+  border-radius: 20px 20px 10px 10px;
+  box-shadow: inset 3px 3px 8px rgba(56, 95, 104, 0.22), inset -3px -3px 8px rgba(255, 255, 255, 0.65);
+}
+
+.nomo-soon-screen video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(96, 134, 141, 0.6);
+  object-fit: cover;
+  background: #fff;
+}
+
+.nomo-soon-spark {
+  position: absolute;
+  font-size: 26px;
+  z-index: 1;
+}
+
+.nomo-soon-spark-one {
+  left: 6px;
+  top: 15px;
+}
+
+.nomo-soon-spark-two {
+  right: 7px;
+  bottom: 12px;
+  color: #8b5984;
+}
+
+.nomo-soon-speech {
+  position: absolute;
+  top: -6px;
+  right: -24px;
+  background: #fffef9;
+  border: 1.5px solid rgba(56, 95, 104, 0.55);
+  padding: 9px 12px;
+  border-radius: 13px 13px 13px 2px;
+  box-shadow: 0 6px 14px rgba(38, 63, 73, 0.18);
+  font: 400 15px 'Fredoka', sans-serif;
+  transform: rotate(8deg);
+}
+
+.nomo-soon-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 52px;
+  padding: 0 23px 12px;
+}
+
+.nomo-soon-controls > span:not(:first-child) {
+  width: 23px;
+  height: 13px;
+  border: 1.5px solid rgba(56, 95, 104, 0.65);
+  background: #b5cee4;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(56, 95, 104, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.nomo-soon-controls > span:last-child {
+  background: #e5acc8;
+}
+
+.nomo-soon-joystick {
+  width: 35px;
+  height: 10px;
+  border-radius: 50%;
+  background: #385f68;
+  margin-right: auto;
+  position: relative;
+}
+
+.nomo-soon-joystick::before {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 20px;
+  background: #385f68;
+  bottom: 3px;
+  left: 15px;
+}
+
+.nomo-soon-joystick::after {
+  content: '';
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1.5px solid #385f68;
+  background: #e5acc8;
+  bottom: 17px;
+  left: 8px;
+}
+
+.nomo-soon-hanging-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 20px;
+  background: linear-gradient(145deg, #fffbef, #f5ead0);
+  border: 1px solid rgba(56, 95, 104, 0.35);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--neu-tile-sm);
+  border-radius: 12px 4px 12px 4px;
+  color: #294b56;
+  font-weight: 700;
+  font-size: 13px;
+  transform: rotate(3deg);
+}
+
+.nomo-soon-copy {
+  padding: clamp(28px, 4vw, 52px);
+  align-self: center;
+}
+
+.nomo-soon-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--neu-surface-inset);
+  box-shadow: var(--neu-well);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--soon-muted);
+}
+
+.nomo-soon-status > span {
+  width: 7px;
+  height: 7px;
+  background: #a76c92;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nomo-soon-copy h1 {
+  margin: 20px 0;
+  font: 500 clamp(42px, 5vw, 65px)/1.03 'Fredoka', sans-serif;
+  letter-spacing: -1.6px;
+}
+
+.nomo-soon-copy p {
+  max-width: 39ch;
+  margin: 17px 0 0;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--soon-muted);
+}
+
+.nomo-soon-copy .nomo-soon-lead {
+  color: var(--soon-ink);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+
+.nomo-soon-copy .nomo-soon-burmese {
+  font-family: 'Padauk', 'Myanmar Text', sans-serif;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.nomo-soon-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 13px;
+  min-height: 52px;
+  padding: 13px 26px;
+  margin-top: 27px;
+  background: linear-gradient(145deg, #835eb8, #7350a4 55%, #5e3e8a);
+  border: 1px solid rgba(80, 55, 113, 0.55);
+  border-top-color: rgba(235, 220, 255, 0.55);
+  border-left-color: rgba(235, 220, 255, 0.42);
+  box-shadow:
+    -4px -4px 10px var(--neu-light-near),
+    6px 8px 18px var(--neu-dark-near),
+    0 6px 18px rgba(115, 80, 164, 0.28),
+    inset 2px 2px 5px rgba(255, 255, 255, 0.26),
+    inset -2px -3px 6px rgba(48, 28, 76, 0.4);
+  border-radius: 18px 7px 18px 7px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(32, 16, 56, 0.35);
+  text-decoration: none;
+  font: 500 18px 'Fredoka', sans-serif;
+  transition: transform .22s var(--neu-ease), box-shadow .22s var(--neu-ease), background .22s ease;
+}
+
+.nomo-soon-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.26) 50%, transparent 78%);
+  transform: translateX(-140%);
+  transition: transform .52s var(--neu-ease);
+}
+
+.nomo-soon-cta:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    -5px -5px 12px var(--neu-light-near),
+    8px 11px 22px var(--neu-dark-near),
+    0 10px 24px rgba(115, 80, 164, 0.38),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.34),
+    inset -2px -3px 6px rgba(48, 28, 76, 0.32);
+}
+
+.nomo-soon-cta:hover::after {
+  transform: translateX(140%);
+}
+
+.nomo-soon-cta:active {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow:
+    -2px -2px 6px var(--neu-light-near),
+    2px 3px 8px var(--neu-dark-near),
+    inset 3px 3px 7px rgba(48, 28, 76, 0.45);
+  transition-duration: .08s;
+}
+
+.nomo-soon-cta > span {
+  font-size: 23px;
+}
+
+.nomo-soon-available {
+  display: block;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--soon-muted);
+  margin-top: 15px;
+}
+
+.nomo-soon-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 27px 3px 8px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--soon-muted);
+}
+
+.nomo-soon-footer > span:last-child {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .nomo-soon-header { padding: 21px 22px; }
+  .nomo-soon-header-note { display: none; }
+  .nomo-soon-main { padding: 12px 20px 24px; min-height: calc(100dvh - 75px); }
+  .nomo-soon-ticket { grid-template-columns: 1fr; border-radius: 26px 9px 26px 9px; }
+  .nomo-soon-art { padding: 22px 25px 26px; gap: 17px; border-right: 0; border-bottom: 1.5px dashed var(--soon-line); }
+  .nomo-soon-machine { width: 190px; border-radius: 27px 27px 14px 14px; }
+  .nomo-soon-marquee { font-size: 25px; padding: 8px 18px; }
+  .nomo-soon-screen { margin: 10px; padding: 20px 15px 10px; }
+  .nomo-soon-speech { font-size: 12px; padding: 7px 10px; }
+  .nomo-soon-controls { height: 38px; padding: 0 17px 10px; }
+  .nomo-soon-copy { padding: 30px 26px 34px; }
+  .nomo-soon-copy h1 { font-size: clamp(42px, 10vw, 60px); }
+  .nomo-soon-cta { width: 100%; justify-content: center; }
+  .nomo-soon-footer { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nomo-soon-cta { transition: none; }
+  .nomo-soon-cta:hover,
+  .nomo-soon-cta:active { transform: none; }
+  .nomo-soon-cta::after { display: none; }
+}

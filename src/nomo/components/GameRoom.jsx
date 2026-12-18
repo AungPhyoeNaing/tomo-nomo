@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import socket from '../socket';
 import QuestionSelection from './QuestionSelection';
 import Quiz from './Quiz';
 import Results from './Results';
 import RoomInvite from './RoomInvite';
 import { clearDraft, readSession, saveSession, clearSession } from '../session';
+
+const EXPO_OUT = [0.16, 1, 0.3, 1];
 
 const STAGES = [
   { id: 'waiting', label: '1. Lobby' },
@@ -164,47 +166,61 @@ const GameRoom = () => {
 
   return (
     <div data-arcade-panel="room" className="w-full max-w-4xl mx-auto space-y-6">
-      {notice && (
-        <div role="alert" className="fixed top-1 inset-x-2 mx-auto max-w-md z-50 break-words rounded-2xl border-2 border-amber-300 bg-amber-50 px-4 py-2 text-center text-sm font-bold text-amber-800 shadow-sm">
-          {notice}
-        </div>
-      )}
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            key="nomo-room-notice"
+            role="alert"
+            initial={{ opacity: 0, y: -14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="fixed top-2 inset-x-2 mx-auto max-w-md z-50 break-words px-4 py-2.5 text-center text-sm font-bold"
+          >
+            {notice}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Top Game Header Bar */}
       <motion.div
         initial={{ y: -10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="nomo-room-header flex flex-wrap items-center justify-between gap-2 p-3 border-2 shadow-lg"
+        transition={{ duration: 0.45, ease: EXPO_OUT }}
+        className="nomo-room-header flex flex-wrap items-center justify-between gap-2 p-3"
       >
-        <div className="min-w-0 px-2 font-mono font-black text-sky-800 dark:text-sky-300 text-sm tracking-wider select-all">
+        <div className="nomo-room-code-pill min-w-0 font-mono font-black text-sm tracking-wider select-all">
           {normalizedRoomId}
         </div>
 
         {/* Game Stage Stepper */}
-        <div className="hidden md:flex items-center gap-1.5 text-xs font-black">
+        <div className="nomo-stage-stepper hidden md:flex items-center gap-1 text-xs font-black">
           {STAGES.map((s, idx) => {
             const isActive = idx === getActiveStep();
             const isDone = idx < getActiveStep();
             return (
               <div
                 key={s.id}
-                className={`px-3 py-1.5 rounded-xl transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-sm'
-                    : isDone
-                    ? 'bg-sky-100/80 text-sky-700 dark:bg-slate-800/80 dark:text-sky-300'
-                    : 'text-slate-400 dark:text-slate-500'
-                }`}
+                className={`nomo-stage-step ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
               >
-                {s.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nomo-stage-pill"
+                    className="nomo-stage-pill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
+                  />
+                )}
+                <span className="nomo-tab-label">{s.label}</span>
               </div>
             );
           })}
         </div>
 
         <button
+          type="button"
           onClick={handleLeave}
-          className="text-xs font-black px-3 min-h-11"
+          className="nomo-leave-btn text-xs font-black px-3.5 min-h-11 cursor-pointer"
         >
           Leave Room
         </button>
@@ -214,7 +230,7 @@ const GameRoom = () => {
       <div className="w-full">
         {/* WAITING FOR PLAYER 2 LOBBY */}
         {gameState === 'waiting' && (players.length === 0
-          ? <p role="status" className="text-center py-8">Connecting to the game…</p>
+          ? <p role="status" className="text-center py-8 font-bold">Connecting to the game…</p>
           : <RoomInvite roomId={normalizedRoomId} username={username} networkUrls={networkUrls} />
         )}
 
@@ -231,22 +247,23 @@ const GameRoom = () => {
         {/* WAITING FOR OPPONENT TO FINISH SELECTING */}
         {gameState === 'waiting_others' && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="nomo-card rounded-[36px] p-8 sm:p-12 text-center space-y-6 max-w-lg mx-auto shadow-2xl"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EXPO_OUT }}
+            className="nomo-card p-8 sm:p-12 text-center space-y-6 max-w-lg mx-auto"
           >
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-100 to-sky-200 dark:from-cyan-950/40 dark:to-sky-900/40 border-2 border-cyan-300 dark:border-cyan-700 flex items-center justify-center mx-auto text-sky-600 dark:text-sky-300 shadow-inner">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-100 to-sky-200 dark:from-cyan-950/40 dark:to-sky-900/40 border border-cyan-300 dark:border-cyan-700 flex items-center justify-center mx-auto text-sky-700 dark:text-sky-300 shadow-inner">
               <span className="text-2xl font-black">✓</span>
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-100 font-['Fredoka']">
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-['Fredoka']">
                 10 Truths Locked In!
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-semibold max-w-sm mx-auto">
-                Waiting for <strong className="text-sky-600 dark:text-sky-400 font-black">{opponent?.username || 'your friend'}</strong> to finish selecting...
+                Waiting for <strong className="text-sky-700 dark:text-cyan-300 font-black">{opponent?.username || 'your friend'}</strong> to finish selecting...
               </p>
             </div>
-            <div className="p-3.5 bg-sky-50 dark:bg-slate-800 rounded-2xl border border-sky-200 dark:border-slate-700 text-xs text-sky-800 dark:text-sky-300 font-bold">
+            <div className="p-3.5 bg-sky-50/80 dark:bg-slate-800/70 rounded-2xl border border-sky-200/80 dark:border-slate-700 text-xs text-sky-800 dark:text-sky-200 font-bold">
               Next up: Guess what your friend chose about themselves.
             </div>
           </motion.div>
@@ -265,19 +282,20 @@ const GameRoom = () => {
         {/* WAITING FOR OPPONENT TO FINISH QUIZ */}
         {gameState === 'waiting_results' && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="nomo-card rounded-[36px] p-8 sm:p-12 text-center space-y-6 max-w-lg mx-auto shadow-2xl"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EXPO_OUT }}
+            className="nomo-card p-8 sm:p-12 text-center space-y-6 max-w-lg mx-auto"
           >
-            <div className="w-16 h-16 rounded-2xl bg-sky-100 dark:bg-sky-950/40 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center mx-auto shadow-inner">
+            <div className="w-16 h-16 rounded-2xl bg-sky-100 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-700 flex items-center justify-center mx-auto shadow-inner">
               <div className="w-8 h-8 border-3 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-100 font-['Fredoka']">
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-['Fredoka']">
                 Quiz Submitted!
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-semibold max-w-sm mx-auto">
-                Calculating results... Waiting for <strong className="text-sky-600 dark:text-sky-400 font-black">{opponent?.username || 'your friend'}</strong> to complete their quiz.
+                Calculating results... Waiting for <strong className="text-sky-700 dark:text-cyan-300 font-black">{opponent?.username || 'your friend'}</strong> to complete their quiz.
               </p>
             </div>
           </motion.div>

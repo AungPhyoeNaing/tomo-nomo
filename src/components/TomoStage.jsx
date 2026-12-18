@@ -90,20 +90,64 @@ function StageMascot({ character }) {
 export default function TomoStage({ isTomo, boops, onBoop }) {
   const reactions = ['Hey, that tickles!', 'Bestie energy detected.', 'Okay, we like you!', 'One more adventure?'];
   const character = isTomo ? 'tomo' : 'nomo';
+  const stageRef = useRef(null);
+  const pointerRafRef = useRef(0);
+
+  useEffect(() => () => {
+    if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
+  }, []);
+
+  const handlePointerMove = event => {
+    if (event.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const node = stageRef.current;
+    if (!node) return;
+    const clientX = event.clientX;
+    const clientY = event.clientY;
+    if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
+    pointerRafRef.current = requestAnimationFrame(() => {
+      pointerRafRef.current = 0;
+      const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const mx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+      const my = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+      node.style.setProperty('--mx', mx.toFixed(3));
+      node.style.setProperty('--my', my.toFixed(3));
+    });
+  };
+
+  const handlePointerLeave = () => {
+    if (pointerRafRef.current) {
+      cancelAnimationFrame(pointerRafRef.current);
+      pointerRafRef.current = 0;
+    }
+    const node = stageRef.current;
+    if (node) {
+      node.style.setProperty('--mx', '0');
+      node.style.setProperty('--my', '0');
+    }
+  };
+
   return (
-    <div className="tomo-stage" data-world={isTomo ? 'solar' : 'ice'}>
+    <div
+      ref={stageRef}
+      className="tomo-stage"
+      data-world={isTomo ? 'solar' : 'ice'}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
       <StageSky />
       <div key={character} className="tomo-stage-scan" aria-hidden="true" />
-      <div className="tomo-stage-ticket"><ArcadeGlyph name={isTomo ? 'heart' : 'bolt'} />{isTomo ? 'A little cosmic chemistry' : 'Bestie knowledge: put to the test'}</div>
+      <div key={`ticket-${character}`} className="tomo-stage-ticket"><ArcadeGlyph name={isTomo ? 'heart' : 'bolt'} />{isTomo ? 'A little cosmic chemistry' : 'Bestie knowledge: put to the test'}</div>
       <button type="button" className="tomo-stage-boop" onClick={() => { void audioManager.playEffect('boop'); onBoop(); }} aria-label={`Say hello to ${isTomo ? 'Tomo' : 'Nomo'}`}>
         <span className="tomo-stage-halo" aria-hidden="true" />
         <StageMascot key={character} character={character} />
         {boops > 0 && <span key={boops} className="tomo-boop-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>}
       </button>
       <div className="tomo-stage-speech" role="status">
-        <span key={boops}>{boops ? reactions[(boops - 1) % reactions.length] : isTomo ? 'You + me = ?' : 'Think you know me?'}</span>
+        <span key={`${character}-${boops}`}>{boops ? reactions[(boops - 1) % reactions.length] : isTomo ? 'You + me = ?' : 'Think you know me?'}</span>
       </div>
-      <span className="tomo-stage-name"><strong>{isTomo ? 'Tomo' : 'Nomo'}</strong>{isTomo ? 'Your connection guide' : 'Your challenge host'}</span>
+      <span key={`name-${character}`} className="tomo-stage-name"><strong>{isTomo ? 'Tomo' : 'Nomo'}</strong>{isTomo ? 'Your connection guide' : 'Your challenge host'}</span>
     </div>
   );
 }

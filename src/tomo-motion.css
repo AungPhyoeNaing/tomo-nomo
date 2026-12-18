@@ -14,6 +14,36 @@
     animation: tomo-scan-in 460ms cubic-bezier(.16, .72, .32, 1) both;
   }
 
+  .tomo-stage-sky {
+    transform: translate3d(calc(var(--mx, 0) * -9px), calc(var(--my, 0) * -6px), 0);
+    transition: transform 240ms ease-out;
+    will-change: transform;
+  }
+
+  .tomo-stage-boop {
+    transform: translate3d(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 5px), 0);
+    transition: transform 240ms ease-out;
+    will-change: transform;
+  }
+
+  .tomo-stage-chart {
+    transform-origin: 50% 50%;
+    animation: tomo-chart-drift 28s ease-in-out infinite alternate;
+  }
+
+  .tomo-stage-stars {
+    animation: tomo-star-twinkle 4.8s ease-in-out infinite alternate;
+  }
+
+  .tomo-stage-halo {
+    animation: tomo-halo-breathe 5.5s ease-in-out infinite;
+  }
+
+  .tomo-stage-ticket,
+  .tomo-stage-name {
+    animation: tomo-stage-badge-in 320ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+
   .tomo-stage-mascot video { transition: opacity 180ms ease-out; }
 
   .tomo-boop-burst {
@@ -58,8 +88,16 @@
     animation: tomo-spark-out 440ms var(--spark-delay) ease-out both;
   }
 
-  .tomo-section-nav button {
-    transition: background-color 180ms ease, color 180ms ease;
+  .arcade-next {
+    animation: tomo-next-float 3.2s ease-in-out infinite;
+  }
+
+  .tomo-player-card[data-swap="a"] {
+    animation: tomo-swap-pulse-a 380ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .tomo-player-card[data-swap="b"] {
+    animation: tomo-swap-pulse-b 380ms cubic-bezier(.16, 1, .3, 1);
   }
 
   .tomo-vibe-card {
@@ -75,6 +113,11 @@
   .tomo-loading { animation: tomo-overlay-in 200ms ease-out both; }
   .tomo-letter-loading { animation: tomo-modal-in 300ms cubic-bezier(.2, .85, .3, 1.1) both; }
 
+  .tomo-metrics[open] .tomo-metric-track > div {
+    transform-origin: left center;
+    animation: tomo-bar-fill 640ms cubic-bezier(.16, 1, .3, 1) var(--bar-delay, 0ms) both;
+  }
+
   .tomo-match-summary[data-score-revealed] .tomo-score-ring > div {
     animation: tomo-score-lock 360ms cubic-bezier(.2, .82, .3, 1) both;
   }
@@ -89,16 +132,62 @@
     animation: tomo-boop-ring 520ms ease-out both;
   }
 
-  .tomo-profile-page {
-    --profile-entry: -12px;
-    animation: tomo-profile-turn 260ms cubic-bezier(.2, .72, .3, 1) both;
+  .arcade-audio .arcade-volume-popover {
+    transform-origin: top right;
+    animation: tomo-popover-in 200ms cubic-bezier(.16, 1, .3, 1) both;
   }
-  .tomo-profile-page[data-profile="1"] { --profile-entry: 12px; }
+
+  .tomo-card-dialog[open] {
+    animation: tomo-dialog-in 260ms cubic-bezier(.16, 1, .3, 1) both;
+  }
 
   @keyframes tomo-scan-in {
     from { opacity: 0; transform: translateY(-62%); }
     35% { opacity: .17; }
     to { opacity: 0; transform: translateY(62%); }
+  }
+  @keyframes tomo-chart-drift {
+    from { transform: translate3d(-4px, -2px, 0) rotate(-0.8deg); }
+    to { transform: translate3d(5px, 3px, 0) rotate(0.9deg); }
+  }
+  @keyframes tomo-star-twinkle {
+    0% { opacity: .55; }
+    50% { opacity: .9; }
+    100% { opacity: .68; }
+  }
+  @keyframes tomo-halo-breathe {
+    0%, 100% { transform: scale(1); opacity: .78; }
+    50% { transform: scale(1.045); opacity: .94; }
+  }
+  @keyframes tomo-stage-badge-in {
+    from { opacity: .45; transform: translateY(6px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes tomo-next-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  @keyframes tomo-swap-pulse-a {
+    0% { transform: scale(1); }
+    45% { transform: scale(0.985) translateY(2px); }
+    100% { transform: scale(1); }
+  }
+  @keyframes tomo-swap-pulse-b {
+    0% { transform: scale(1); }
+    45% { transform: scale(0.985) translateY(2px); }
+    100% { transform: scale(1); }
+  }
+  @keyframes tomo-bar-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes tomo-popover-in {
+    from { opacity: 0; transform: translateY(-6px) scale(.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes tomo-dialog-in {
+    from { opacity: 0; transform: translateY(14px) scale(.96); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes tomo-boop-ring {
     from { opacity: .82; transform: scale(.88); }
@@ -133,9 +222,5 @@
     from { scale: .97; }
     42% { scale: 1.12; }
     to { scale: 1; }
-  }
-  @keyframes tomo-profile-turn {
-    from { opacity: .35; transform: translateX(var(--profile-entry)); }
-    to { opacity: 1; transform: none; }
   }
 }

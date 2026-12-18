@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
-import { motion, MotionConfig } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import HeroSection from './components/HeroSection';
 import InputSection from './components/InputSection';
 import MatchResult from './components/MatchResult';
@@ -33,6 +33,7 @@ const LocalNomo = import.meta.env.DEV && import.meta.env.MODE === 'nomo-lan'
 function TomoApp() {
   const [theme, setTheme] = useState('light');
   const [activePage, setActivePage] = useState('page-hero');
+  const [isScrolled, setIsScrolled] = useState(false);
 
   // App State
   const [relType, setRelType] = useState('Friends');
@@ -112,6 +113,7 @@ function TomoApp() {
     requestIdRef.current += 1;
     readingControllerRef.current?.abort();
     if (demoTimerRef.current) clearTimeout(demoTimerRef.current);
+    if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
   }, []);
 
   const toggleTheme = () => {
@@ -125,6 +127,7 @@ function TomoApp() {
     }
   };
 
+  const mainRef = useRef(null);
   const progressBarRef = useRef(null);
   const scrollRafRef = useRef(0);
 
@@ -142,13 +145,17 @@ function TomoApp() {
     if (scrollRafRef.current) return;
     scrollRafRef.current = requestAnimationFrame(() => {
       scrollRafRef.current = 0;
-      const maxScroll = target.scrollHeight - target.clientHeight;
-      const progress = maxScroll > 0 ? (target.scrollTop / maxScroll) * 100 : 0;
-      if (progressBarRef.current) {
-        progressBarRef.current.style.width = `${progress}%`;
-      }
-      
       const scrollTop = target.scrollTop;
+      const maxScroll = target.scrollHeight - target.clientHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
+      target.style.setProperty('--scroll-y', `${Math.round(scrollTop)}px`);
+      const nextScrolled = scrollTop > 18;
+      setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
+
+      const anchor = scrollTop + 120;
       const pages = ['page-hero', 'page-inputs', 'page-gauge', 'page-readings', 'page-synergy'];
       let closestPage = pages[0];
       let minDistance = Infinity;
@@ -156,7 +163,7 @@ function TomoApp() {
       for (let i = 0; i < pages.length; i++) {
         const el = document.getElementById(pages[i]);
         if (el) {
-          const dist = Math.abs(el.offsetTop - scrollTop);
+          const dist = Math.abs(el.offsetTop - anchor);
           if (dist < minDistance) {
             minDistance = dist;
             closestPage = pages[i];
@@ -253,18 +260,57 @@ function TomoApp() {
     <div className="tomo-experience">
       <div ref={progressBarRef} className="tomo-scroll-progress" aria-hidden="true" />
       <a href="#page-inputs" className="tomo-skip-link" tabIndex={loading ? -1 : undefined}>Skip to your details</a>
-      <header className="tomo-header" inert={loading ? '' : undefined}>
+      <header className="tomo-header" data-scrolled={isScrolled || undefined} inert={loading ? '' : undefined}>
         <button type="button" className="tomo-brand" onClick={() => jumpToPage('page-hero')} aria-label="Tomo home"><TomoPortrait pose="wave" /><strong>tomo + nomo</strong><small>A place to play & connect</small></button>
         <div className="tomo-header-actions">
           <Link to="/nomo" className="tomo-nomo-link">Nomo · Coming soon <span aria-hidden="true">↗</span></Link>
           <AudioController track="tomo" />
-          <button type="button" className="tomo-icon-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}>{theme === 'dark' ? '☀' : '☾'}</button>
+          <button type="button" className="tomo-icon-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}>
+            <motion.span
+              key={theme}
+              className="tomo-theme-glyph"
+              initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+            >
+              {theme === 'dark' ? '☀' : '☾'}
+            </motion.span>
+          </button>
         </div>
       </header>
-      <nav inert={loading ? '' : undefined} className={`tomo-section-nav ${result ? 'has-results' : ''}`} aria-label="Reading sections">{sections.map(([id, label]) => <button type="button" key={id} onClick={() => jumpToPage(id)} aria-current={activePage === id ? 'location' : undefined}>{label}</button>)}</nav>
-      {toastMessage && <div className="tomo-toast" role="status"><span>{toastMessage}</span><button type="button" onClick={() => setToastMessage('')} aria-label="Dismiss notification">×</button></div>}
+      <nav inert={loading ? '' : undefined} className={`tomo-section-nav ${result ? 'has-results' : ''}`} aria-label="Reading sections">
+        {sections.map(([id, label]) => (
+          <button type="button" key={id} onClick={() => jumpToPage(id)} aria-current={activePage === id ? 'location' : undefined}>
+            {activePage === id && (
+              <motion.span
+                layoutId="tomo-nav-active-pill"
+                className="tomo-nav-active-pill"
+                aria-hidden="true"
+                transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
+              />
+            )}
+            <span className="tomo-nav-label">{label}</span>
+          </button>
+        ))}
+      </nav>
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key="tomo-toast"
+            className="tomo-toast"
+            role="status"
+            initial={{ opacity: 0, y: -14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          >
+            <span>{toastMessage}</span>
+            <button type="button" onClick={() => setToastMessage('')} aria-label="Dismiss notification">×</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {loading && <ReadingLoading onCancel={cancelReading} returnFocusRef={readingTriggerRef} isBuiltIn={isBuiltInLoading} />}
-      <main inert={loading ? '' : undefined} className="scroll-container tomo-main" onScroll={handleScroll} aria-busy={loading}>
+      <main ref={mainRef} inert={loading ? '' : undefined} className="scroll-container tomo-main" onScroll={handleScroll} aria-busy={loading}>
         <HeroSection jumpToPage={jumpToPage} />
         <InputSection p1Name={p1Name} setP1Name={setP1Name} p1Dob={p1Dob} setP1Dob={setP1Dob} p2Name={p2Name} setP2Name={setP2Name} p2Dob={p2Dob} setP2Dob={setP2Dob} relType={relType} setRelType={setRelType} mood={mood} setMood={setMood} loading={loading} aiRetrySeconds={aiRetrySeconds} inputError={inputError} onCalculate={() => onCalculate(false)} onDemo={() => onCalculate(true)} />
         {result && <MatchResult result={result} p1Name={result.inputs.p1Name} p2Name={result.inputs.p2Name} relType={result.inputs.relType} mood={result.inputs.mood} jumpToPage={jumpToPage} />}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { analyzePair, getScoreResonanceTier } from '../utils/astrology';
 import confetti from 'canvas-confetti';
@@ -9,6 +9,9 @@ import { chartPlacementLabel } from '../utils/chartNotes';
 import { createTomoCard } from '../utils/destinyCard';
 import CardPreview from './CardPreview';
 import { audioManager } from '../utils/audioManager';
+
+const EXPO_OUT = [0.16, 1, 0.3, 1];
+const REVEAL_VIEWPORT = { once: true, amount: 'some' };
 
 function ReadingText({ text }) {
   return <div className="tomo-reading-text" lang="my">{String(text || '').split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => {
@@ -30,7 +33,14 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
   useEffect(() => () => { if (exportedCard?.url) URL.revokeObjectURL(exportedCard.url); }, [exportedCard]);
   const navigate = useNavigate();
   const [profileIndex, setProfileIndex] = useState(0);
+  const [profileDir, setProfileDir] = useState(1);
   const profileTabs = useRef([]);
+
+  const selectProfile = next => {
+    if (next === profileIndex) return;
+    setProfileDir(next > profileIndex ? 1 : -1);
+    setProfileIndex(next);
+  };
 
   useEffect(() => {
     exportRequest.current++;
@@ -147,7 +157,14 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
         <div className="tomo-section-heading"><div><p className="tomo-section-kicker">✦ Duo story unlocked!</p><h2 id="match-heading">{p1Name} <span className="tomo-name-amp">&</span> {p2Name}</h2></div><div className="tomo-reading-tags"><span>{relType === 'Couple' ? '♡ Couple' : '✳ Friends'}</span><span>{mood} voice</span></div></div>
         <div className="tomo-reading-origin"><span>{result.readingInfo?.source === 'gemini' ? `Gemini AI · ${result.readingInfo.model}${result.readingInfo.cached ? ' · cached' : ''}` : result.readingInfo?.fallback ? 'Built-in fallback · AI did not complete' : 'Built-in story · no AI used'}</span><p>Astrology-inspired entertainment, not a measured personality or relationship probability. Birth time is not supplied; chart details are approximate.</p></div>
         {result.readingInfo?.fallback && result.readingInfo.failureMessage && <div className="tomo-reading-origin" role="status"><p>{result.readingInfo.failureMessage}{result.readingInfo.reference && <> Support reference: {result.readingInfo.reference}.</>}</p></div>}
-        <div className="tomo-match-summary" data-score-revealed={revealedResult === result || undefined}>
+        <motion.div
+          className="tomo-match-summary"
+          data-score-revealed={revealedResult === result || undefined}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.55, ease: EXPO_OUT }}
+        >
           <div ref={scoreRing} className="tomo-score-ring" role="img" aria-label={String(result.chemistry_score) + ' out of 100 compatibility points'}>
             <svg className="tomo-score-dial" viewBox="0 0 100 100" fill="none" aria-hidden="true">
               <circle className="score-ticks" cx="50" cy="50" r="45" pathLength="40" strokeDasharray=".18 .82" strokeWidth="2.2" transform="rotate(-90 50 50)" />
@@ -158,36 +175,81 @@ function MatchResult({ result, p1Name, p2Name, relType, mood, jumpToPage }) {
             <div><strong>{animatedScore}<small>/100</small></strong><span lang="my">လိုက်ဖက်မှု ရမှတ်</span></div>
           </div>
           <div className="tomo-match-story"><p className="tomo-section-kicker" lang="my">{resonanceTier.levelMm}</p><h3 lang="my">{result.relationship_title}</h3><p>A little insight into your shared rhythm, your differences, and the ways you can grow together.</p><button type="button" onClick={() => jumpToPage('page-readings')} className="tomo-text-button">Read your profiles <span aria-hidden="true">↓</span></button></div>
-        </div>
-        <details className="tomo-metrics"><summary>What shapes your reading?<span>Explore the five influences</span></summary><p className="tomo-score-explanation" lang="my">ကဏ္ဍတိုင်းကို {analysis?.baseline ?? 65} မှ စတွက်ပြီး အောက်ပါစည်းမျဉ်းများအရ တိုး/လျော့ပါတယ်။ နောက်ဆုံးအမှတ်မှာ ကဏ္ဍအလေးချိန်များနဲ့ ပေါင်းတွက်ပြီး အနီးဆုံးကိန်းပြည့်သို့ ဝိုင်းထားပါတယ်။ {analysis?.baseline ?? 65} သည် ဂိမ်းအခြေခံအမှတ်ပါ။</p><div className="tomo-metric-grid">{breakdown.map((metric, index) => <div key={metricNames[index]}><p><span>{metricNames[index]}</span><strong>{Number(metric.score.toFixed(1))}/100</strong></p><div className="tomo-metric-track"><div style={{width: metric.score + '%'}} /></div><p className="tomo-metric-weight" lang="my">အလေးချိန် {Math.round(metric.weight * 100)}/100 · နောက်ဆုံးအမှတ်သို့ {metric.weightedDelta >= 0 ? '+' : ''}{Number(metric.weightedDelta.toFixed(3))}</p><ul className="tomo-metric-reasons" lang="my">{metric.rules.map((rule, ruleIndex) => <li key={ruleIndex}><strong>{rule.delta > 0 ? '+' : ''}{Number(rule.delta.toFixed(1))}</strong> {rule.reason}</li>)}</ul></div>)}</div>{analysis && <p className="tomo-score-explanation">{analysis.baseline} {breakdown.map(metric => `${metric.weightedDelta >= 0 ? '+' : '−'} ${Math.abs(metric.weightedDelta).toFixed(3)}`).join(' ')} = {analysis.rawScore.toFixed(3)} → {analysis.score}/100</p>}</details>
+        </motion.div>
+        <details className="tomo-metrics"><summary>What shapes your reading?<span>Explore the five influences</span></summary><p className="tomo-score-explanation" lang="my">ကဏ္ဍတိုင်းကို {analysis?.baseline ?? 65} မှ စတွက်ပြီး အောက်ပါစည်းမျဉ်းများအရ တိုး/လျော့ပါတယ်။ နောက်ဆုံးအမှတ်မှာ ကဏ္ဍအလေးချိန်များနဲ့ ပေါင်းတွက်ပြီး အနီးဆုံးကိန်းပြည့်သို့ ဝိုင်းထားပါတယ်။ {analysis?.baseline ?? 65} သည် ဂိမ်းအခြေခံအမှတ်ပါ။</p><div className="tomo-metric-grid">{breakdown.map((metric, index) => <div key={metricNames[index]}><p><span>{metricNames[index]}</span><strong>{Number(metric.score.toFixed(1))}/100</strong></p><div className="tomo-metric-track"><div style={{ width: metric.score + '%', '--bar-delay': `${index * 65}ms` }} /></div><p className="tomo-metric-weight" lang="my">အလေးချိန် {Math.round(metric.weight * 100)}/100 · နောက်ဆုံးအမှတ်သို့ {metric.weightedDelta >= 0 ? '+' : ''}{Number(metric.weightedDelta.toFixed(3))}</p><ul className="tomo-metric-reasons" lang="my">{metric.rules.map((rule, ruleIndex) => <li key={ruleIndex}><strong>{rule.delta > 0 ? '+' : ''}{Number(rule.delta.toFixed(1))}</strong> {rule.reason}</li>)}</ul></div>)}</div>{analysis && <p className="tomo-score-explanation">{analysis.baseline} {breakdown.map(metric => `${metric.weightedDelta >= 0 ? '+' : '−'} ${Math.abs(metric.weightedDelta).toFixed(3)}`).join(' ')} = {analysis.rawScore.toFixed(3)} → {analysis.score}/100</p>}</details>
         <div className="tomo-result-actions"><button type="button" disabled={isExporting} onClick={handleDownloadCard} className="tomo-outline-button">{isExporting ? 'Preparing your card…' : 'Save our card'} <span aria-hidden="true">↧</span></button><button type="button" onClick={() => jumpToPage('page-inputs')} className="tomo-text-button">Edit your details</button></div>
         {exportedCard && <p className="tomo-export-status" role="status">Your card is ready. <a href={exportedCard.url} download={exportedCard.filename}>Download PNG</a></p>}
         {exportError && <p className="tomo-form-error" role="alert">{exportError}</p>}
       </section>
       <section id="page-readings" className="page-section" aria-labelledby="profiles-heading">
         <div className="tomo-section-heading"><div><p className="tomo-section-kicker">Behind the connection</p><h2 id="profiles-heading">Uncovering your duo dynamics</h2></div><p lang="my">နှစ်ယောက်လုံးရဲ့ စိတ်နေစိတ်ထားကို တစ်ယောက်ချင်း ဖတ်ကြည့်ရအောင်။</p></div>
-        <div className="tomo-profiles">
-          <div className="tomo-profile-tabs" role="tablist" aria-label="Choose a person's profile">{names.map((name, index) => <button type="button" key={index} ref={element => { profileTabs.current[index] = element; }} id={'profile-tab-' + index} role="tab" aria-selected={profileIndex === index} aria-controls="profile-panel" tabIndex={profileIndex === index ? 0 : -1} onClick={() => setProfileIndex(index)} onKeyDown={event => {
+        <motion.div
+          className="tomo-profiles"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.55, ease: EXPO_OUT }}
+        >
+          <div className="tomo-profile-tabs" role="tablist" aria-label="Choose a person's profile">{names.map((name, index) => <button type="button" key={index} ref={element => { profileTabs.current[index] = element; }} id={'profile-tab-' + index} role="tab" aria-selected={profileIndex === index} aria-controls="profile-panel" tabIndex={profileIndex === index ? 0 : -1} onClick={() => selectProfile(index)} onKeyDown={event => {
             let next;
             if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = 1 - index;
             else if (event.key === 'Home') next = 0;
             else if (event.key === 'End') next = 1;
             else return;
-            event.preventDefault(); setProfileIndex(next); profileTabs.current[next]?.focus();
-          }}><PlayerAvatar number={index + 1} /><span>{name}<small>{index === 0 ? 'First person' : 'Second person'}</small></span><span className="tomo-profile-tab-mark" aria-hidden="true">{profileIndex === index ? '✦' : '↗'}</span></button>)}</div>
+            event.preventDefault(); selectProfile(next); profileTabs.current[next]?.focus();
+          }}><PlayerAvatar number={index + 1} /><span>{name}<small>{index === 0 ? 'First person' : 'Second person'}</small></span><span className="tomo-profile-tab-mark" aria-hidden="true">{profileIndex === index ? '✦' : '↗'}</span>{profileIndex === index && <motion.span layoutId="tomo-profile-tab-bar" className="tomo-profile-tab-bar" aria-hidden="true" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}</button>)}</div>
           <article id="profile-panel" role="tabpanel" aria-labelledby={'profile-tab-' + profileIndex} tabIndex={0} className="tomo-profile-panel">
-            <div key={profileIndex} className="tomo-profile-page" data-profile={profileIndex}>
-              <ReadingText text={profileIndex === 0 ? result.tomo_deep_reading_p1 : result.tomo_deep_reading_p2} />
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={profileIndex}
+                className="tomo-profile-page"
+                data-profile={profileIndex}
+                initial={{ opacity: 0, x: profileDir * 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: profileDir * -20 }}
+                transition={{ duration: 0.24, ease: EXPO_OUT }}
+              >
+                <ReadingText text={profileIndex === 0 ? result.tomo_deep_reading_p1 : result.tomo_deep_reading_p2} />
+              </motion.div>
+            </AnimatePresence>
             <details className="tomo-chart-notes"><summary>Birth chart notes</summary><p>Birth time and time zone were not supplied. Planet signs use noon UTC estimates; alternatives shown may apply at other birth times or time zones.</p><div>{[['Sun', chartPlacementLabel(profile, 'sun')], ['Moon', chartPlacementLabel(profile, 'moon')], ['Venus', chartPlacementLabel(profile, 'venus')], ['Mars', chartPlacementLabel(profile, 'mars')], ['Life path', profile.lifePathNumber]].filter(([, value]) => value).map(([label, value]) => <span key={label}>{label}<strong>{value}</strong></span>)}</div><p>Chinese year uses an approximate February 4 solar-year boundary. Mahabote houses use a simplified Myanmar-year calculation.</p></details>
           </article>
-        </div>
+        </motion.div>
       </section>
       <section id="page-synergy" className="page-section" aria-labelledby="together-heading">
         <div className="tomo-section-heading"><div><p className="tomo-section-kicker">Where distance disappears</p><h2 id="together-heading">Better, together.</h2></div><p>What feels easy. What takes a little care.</p></div>
         <article className="tomo-dynamic"><ReadingText text={result.tomo_dynamic_insight} /></article>
-        <div className="tomo-growth-grid"><section><h3><span aria-hidden="true">✳</span> Where you shine</h3><ul lang="my">{result.tomo_strengths.map((text, index) => <li key={index}>{text}</li>)}</ul></section><section><h3><span aria-hidden="true">✧</span> Room to grow</h3><ul lang="my">{result.tomo_challenges.map((text, index) => <li key={index}>{text}</li>)}</ul></section></div>
-        <article className="tomo-letter"><div className="tomo-letter-heading"><TomoPortrait pose="note" /><div><p>A note from Tomo</p><small>A little something to take with you.</small></div><span aria-hidden="true">♡</span></div><ReadingText text={result.tomo_secret_advice} /><p className="tomo-letter-signature">with love, Tomo ✳</p></article>
+        <div className="tomo-growth-grid">
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0, ease: EXPO_OUT }}
+          >
+            <h3><span aria-hidden="true">✳</span> Where you shine</h3>
+            <ul lang="my">{result.tomo_strengths.map((text, index) => <li key={index}>{text}</li>)}</ul>
+          </motion.section>
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.08, ease: EXPO_OUT }}
+          >
+            <h3><span aria-hidden="true">✧</span> Room to grow</h3>
+            <ul lang="my">{result.tomo_challenges.map((text, index) => <li key={index}>{text}</li>)}</ul>
+          </motion.section>
+        </div>
+        <motion.article
+          className="tomo-letter"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.55, ease: EXPO_OUT }}
+        >
+          <div className="tomo-letter-heading"><TomoPortrait pose="note" /><div><p>A note from Tomo</p><small>A little something to take with you.</small></div><span aria-hidden="true">♡</span></div>
+          <ReadingText text={result.tomo_secret_advice} />
+          <p className="tomo-letter-signature">with love, Tomo ✳</p>
+        </motion.article>
         <div className="tomo-ending"><div><h3>Keep a little piece of this.</h3><p>Save your card, share it, and start a conversation.</p></div><button type="button" disabled={isExporting} onClick={handleDownloadCard} className="tomo-primary">{isExporting ? 'Preparing…' : 'Save our card'} <span aria-hidden="true">↧</span></button></div>
         <footer className="tomo-footer"><button type="button" className="tomo-text-button" onClick={() => navigate('/nomo')}>How well do you know each other? Play Nomo ↗</button><button type="button" className="tomo-text-button" onClick={() => jumpToPage('page-inputs')}>Start another reading</button></footer>
       </section>

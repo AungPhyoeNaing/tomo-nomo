@@ -57,7 +57,7 @@ async function fixture(t) {
   const b = await client();
   const poolReady = next(a, 'game_start_selection');
   const bSession = await join(b, 'Bob');
-  const { questions } = await poolReady;
+  const { questions, roundId } = await poolReady;
   const truths = questions.slice(0, 10).map(q => ({ ...q, answer: q.options[0] }));
   const playing = async () => {
     const waiting = next(a, 'waiting_for_opponent');
@@ -69,8 +69,47 @@ async function fixture(t) {
     return Promise.all([startA, startB]);
   };
   const answers = truths.map(q => ({ questionId: q.id, selectedOption: q.answer }));
-  return { server, io, client, join, a, b, aSession, bSession, truths, playing, answers };
+  return { server, io, client, join, a, b, aSession, bSession, roundId, truths, playing, answers };
 }
+
+test('explicit join and resume never create a room, and create cannot join another host', async t => {
+  const f = await fixture(t);
+  const visitor = await f.client();
+  for (const [mode, roomId, reason] of [
+    ['join', 'TYPO', /not found/],
+    ['resume', 'TYPO', /expired/],
+    ['create', 'TEST-123', /already taken/],
+    ['resume', 'TEST-123', /expired/]
+  ]) {
+    const denied = next(visitor, 'error');
+    visitor.emit('join_room', { mode, roomId, username: 'Visitor', resumeToken: 'wrong' });
+    assert.match(await denied, reason);
+    assert.equal(f.io.sockets.adapter.rooms.get(roomId)?.has(visitor.id) || false, false);
+  }
+});
+
+test('reconnecting keeps the round but changing opponents invalidates queued submissions', async t => {
+  const f = await fixture(t);
+  const roomId = 'TEST-123';
+  const restored = next(f.a, 'game_start_selection');
+  f.a.emit('join_room', { ...f.aSession, mode: 'resume' });
+  assert.equal((await restored).roundId, f.roundId);
+  const reset = next(f.a, 'room_data');
+  f.b.emit('leave_room', { roomId });
+  await reset;
+  const replacement = await f.client();
+  const start = next(f.a, 'game_start_selection');
+  await f.join(replacement, 'Charlie');
+  const { roundId } = await start;
+  assert.notEqual(roundId, f.roundId);
+  const selectedQuestions = f.truths.map(({ id, answer }) => ({ id, answer }));
+  const rejected = next(f.a, 'action_error');
+  f.a.emit('submit_selection', { roomId, roundId: f.roundId, selectedQuestions });
+  assert.match(await rejected, /players changed/);
+  const accepted = next(f.a, 'waiting_for_opponent');
+  f.a.emit('submit_selection', { roomId, roundId, selectedQuestions });
+  await accepted;
+});
 
 test('rejected full-room clients and impersonators never subscribe or receive secrets', async t => {
   const f = await fixture(t);

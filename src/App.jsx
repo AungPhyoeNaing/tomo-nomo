@@ -263,7 +263,7 @@ function TomoApp() {
       <header className="tomo-header" data-scrolled={isScrolled || undefined} inert={loading ? '' : undefined}>
         <button type="button" className="tomo-brand" onClick={() => jumpToPage('page-hero')} aria-label="Tomo home"><TomoPortrait pose="wave" /><strong>tomo + nomo</strong><small>A place to play & connect</small></button>
         <div className="tomo-header-actions">
-          <Link to="/nomo" className="tomo-nomo-link">Nomo · Coming soon <span aria-hidden="true">↗</span></Link>
+          <Link to="/nomo" className="tomo-nomo-link">Nomo · {LocalNomo ? 'Play on Wi-Fi' : 'Coming soon'} <span aria-hidden="true">↗</span></Link>
           <AudioController track="tomo" />
           <button type="button" className="tomo-icon-button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} title={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}>
             <motion.span
@@ -311,7 +311,7 @@ function TomoApp() {
       </AnimatePresence>
       {loading && <ReadingLoading onCancel={cancelReading} returnFocusRef={readingTriggerRef} isBuiltIn={isBuiltInLoading} />}
       <main ref={mainRef} inert={loading ? '' : undefined} className="scroll-container tomo-main" onScroll={handleScroll} aria-busy={loading}>
-        <HeroSection jumpToPage={jumpToPage} />
+        <HeroSection nomoEnabled={Boolean(LocalNomo)} jumpToPage={jumpToPage} />
         <InputSection p1Name={p1Name} setP1Name={setP1Name} p1Dob={p1Dob} setP1Dob={setP1Dob} p2Name={p2Name} setP2Name={setP2Name} p2Dob={p2Dob} setP2Dob={setP2Dob} relType={relType} setRelType={setRelType} mood={mood} setMood={setMood} loading={loading} aiRetrySeconds={aiRetrySeconds} inputError={inputError} onCalculate={() => onCalculate(false)} onDemo={() => onCalculate(true)} />
         {result && <MatchResult result={result} p1Name={result.inputs.p1Name} p2Name={result.inputs.p2Name} relType={result.inputs.relType} mood={result.inputs.mood} jumpToPage={jumpToPage} />}
         {!result && <footer className="tomo-footer">Good company. Unexpected discoveries. <span>tomo + nomo · Made for your kind of two.</span></footer>}

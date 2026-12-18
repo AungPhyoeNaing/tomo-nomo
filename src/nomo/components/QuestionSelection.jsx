@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import socket from '../socket';
+import useRoundDraft from '../useRoundDraft';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import GameTicketFrame from './GameTicketFrame';
@@ -23,13 +23,18 @@ const getQuestionCategory = (id) => {
   return { label: 'General', icon: '✨' };
 };
 
-const QuestionSelection = ({ roomId, questions = [] }) => {
-  const safeQuestions = useMemo(() => {
-    return Array.isArray(questions) ? questions : [];
-  }, [questions]);
+const QuestionSelection = ({ roomId, data, ready }) => {
+  const safeQuestions = data.questions;
+  const { entries, pending, update, slow } = useRoundDraft(roomId, data, 'selecting', ready);
+  const selections = useMemo(() => {
+    const answers = new Map(entries.map(entry => [entry.id, entry.answer]));
+    return Object.fromEntries(safeQuestions.filter(q => answers.has(q.id))
+      .map(q => [q.id, { ...q, answer: answers.get(q.id) }]));
+  }, [entries, safeQuestions]);
 
-  const [selections, setSelections] = useState({});
+  const setSelections = values => update(Object.values(values).map(({ id, answer }) => ({ id, answer })));
   const [activeModalQuestion, setActiveModalQuestion] = useState(null);
+  const [quickPick, setQuickPick] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [filterView, setFilterView] = useState('all'); // 'all' | 'unselected' | 'selected'
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,11 +54,16 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
     }
   }, [selectedCount]);
 
+  const closeModal = () => {
+    setActiveModalQuestion(null);
+    setQuickPick(false);
+  };
+
   // Keyboard Escape listener for modal
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && activeModalQuestion) {
-        setActiveModalQuestion(null);
+        closeModal();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -71,10 +81,11 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
     newSelections[question.id] = { ...question, answer: option };
     setSelections(newSelections);
 
-    // Close the modal smoothly after answer is chosen
-    setTimeout(() => {
-      setActiveModalQuestion(null);
-    }, 180);
+    if (quickPick && selectedCount < 9) {
+      setActiveModalQuestion(nextUnanswered(question, newSelections));
+    } else {
+      closeModal();
+    }
   };
 
   const handleDeselect = (e, questionId) => {
@@ -84,17 +95,18 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
     setSelections(newSelections);
   };
 
-  // Quick Random Pick 10 Questions
+  // The room pool is already shuffled. Skip without overwriting earlier answers.
+  const nextUnanswered = (current, chosen) => {
+    const index = safeQuestions.findIndex(q => q.id === current.id);
+    return [...safeQuestions.slice(index + 1), ...safeQuestions.slice(0, index)]
+      .find(q => !chosen[q.id]);
+  };
+
   const handleQuickPick = () => {
-    const shuffled = [...safeQuestions].sort(() => 0.5 - Math.random());
-    const picked10 = shuffled.slice(0, 10);
-    const newMap = {};
-    picked10.forEach(q => {
-      const defaultAnswer = q.options && q.options.length ? q.options[0] : '';
-      newMap[q.id] = { ...q, answer: selections[q.id]?.answer || defaultAnswer };
-    });
-    setSelections(newMap);
-    setActiveModalQuestion(null);
+    const available = safeQuestions.filter(q => !selections[q.id]);
+    if (!available.length) return;
+    setQuickPick(true);
+    setActiveModalQuestion(available[Math.floor(Math.random() * available.length)]);
   };
 
   const handleClearAll = () => {
@@ -105,16 +117,7 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
   };
 
   const handleSubmit = () => {
-    if (!socket.connected) return;
-    if (selectedCount !== 10) {
-      alert(`ကျေးဇူးပြု၍ မေးခွန်း ၁၀ ခု အတိအကျ ရွေးပေးပါ။ (လက်ရှိ: ${selectedCount} ခု)`);
-      return;
-    }
-    socket.emit('submit_selection', { 
-      roomId, 
-      selectedQuestions: Object.values(selections) 
-    });
-    // The server confirms acceptance with waiting_for_opponent/start_quiz.
+    if (isComplete && !pending) update(entries, true);
   };
 
   const filteredQuestions = useMemo(() => {
@@ -158,8 +161,17 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
     }
   };
 
+  if (pending) {
+    return (
+      <div className="nomo-card p-6 text-center space-y-4">
+        <p role="status">{ready ? 'Sending your 10 truths…' : 'Your picks will send when you reconnect.'}</p>
+        {slow && <button className="px-4 py-3" onClick={() => update(entries)}>Review picks</button>}
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full space-y-6 pb-36 text-left">
+    <div className="w-full space-y-5 pb-36 text-left">
       {/* Fun Header & Welcome Banner */}
       <motion.div 
         initial={{ opacity: 0, y: 15 }}
@@ -185,11 +197,11 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
             whileHover={{ scale: 1.05, y: -1 }}
             whileTap={{ scale: 0.95 }}
             type="button"
+            disabled={isComplete}
             onClick={handleQuickPick}
             className="nomo-chip-3d px-4 py-2 rounded-2xl text-xs font-extrabold flex items-center gap-2 cursor-pointer shadow-sm"
           >
-            <span>🎲 Quick Random 10</span>
-            <span className="text-[10px] bg-sky-200/80 dark:bg-sky-800 text-sky-900 dark:text-sky-200 px-1.5 py-0.5 rounded-md font-black">Auto</span>
+            <span>🎲 {selectedCount ? 'Quick pick' : 'Quick pick 10'}</span>
           </motion.button>
 
           {selectedCount > 0 && (
@@ -207,7 +219,7 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
       </motion.div>
 
       {/* Sticky Interactive Progress Hub & Filter Strip */}
-      <div className="sticky top-[58px] z-30 nomo-card rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div className="nomo-pick-tools z-30 nomo-card rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
         {/* Top Hub Bar: Counter & Filter Switchers */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -243,7 +255,7 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
             <button
               type="button"
               aria-pressed={filterView === 'selected'}
-              onClick={() => setFilterView('selected')}
+              onClick={() => { setFilterView('selected'); setActiveCategory('all'); }}
               className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1 ${
                 filterView === 'selected'
                   ? 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-sm'
@@ -447,13 +459,13 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
       {/* POPPED-OUT ANSWER SELECTION MODAL */}
       <AnimatePresence>
         {activeModalQuestion && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label="Pick your answer" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
             {/* Frosted Dark Glass Backdrop */}
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setActiveModalQuestion(null)}
+              onClick={closeModal}
               className="fixed inset-0 bg-slate-950/65 backdrop-blur-xl"
             />
 
@@ -495,7 +507,7 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
                   )}
                   <button 
                     type="button" 
-                    onClick={() => setActiveModalQuestion(null)}
+                    onClick={closeModal}
                     className="w-8 h-8 rounded-full bg-white/70 dark:bg-slate-800/70 hover:bg-sky-100 dark:hover:bg-slate-700 text-slate-500 hover:text-sky-600 flex items-center justify-center font-bold text-sm transition-all cursor-pointer backdrop-blur-md shadow-sm border border-slate-200 dark:border-slate-700"
                     title="Close (Esc)"
                   >
@@ -505,7 +517,7 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
               </div>
 
               {/* Scrollable Question and Options Area */}
-              <div className="overflow-y-auto max-h-[60vh] pr-1.5 space-y-4">
+              <div key={activeModalQuestion.id} className="overflow-y-auto overscroll-contain max-h-[60vh] pr-1.5 space-y-4">
                 {/* Question Heading */}
                 <div className="space-y-1.5">
                   <span className="text-xs font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">
@@ -564,15 +576,15 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
               <div className="pt-3 border-t border-sky-100/80 dark:border-slate-700/80 flex items-center justify-between gap-3 shrink-0">
                 <button
                   type="button"
-                  disabled={currentModalIndex <= 0}
-                  onClick={handleModalPrev}
+                  disabled={!quickPick && currentModalIndex <= 0}
+                  onClick={quickPick ? closeModal : handleModalPrev}
                   className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     currentModalIndex > 0 
                       ? 'bg-white/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-sky-50 border border-slate-200 dark:border-slate-700' 
                       : 'opacity-40 cursor-not-allowed text-slate-400'
                   }`}
                 >
-                  <span>⬅️ Previous</span>
+                  <span>{quickPick ? 'Done' : 'Previous'}</span>
                 </button>
 
                 <div className="text-xs font-black text-sky-700 dark:text-sky-300">
@@ -581,15 +593,15 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
 
                 <button
                   type="button"
-                  disabled={currentModalIndex >= safeQuestions.length - 1}
-                  onClick={handleModalNext}
+                  disabled={!quickPick && currentModalIndex >= safeQuestions.length - 1}
+                  onClick={quickPick ? () => setActiveModalQuestion(nextUnanswered(activeModalQuestion, selections)) : handleModalNext}
                   className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     currentModalIndex < safeQuestions.length - 1 
                       ? 'bg-white/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-sky-50 border border-slate-200 dark:border-slate-700' 
                       : 'opacity-40 cursor-not-allowed text-slate-400'
                   }`}
                 >
-                  <span>Next ➔</span>
+                  <span>{quickPick ? 'Skip' : 'Next'}</span>
                 </button>
               </div>
             </motion.div>
@@ -598,8 +610,12 @@ const QuestionSelection = ({ roomId, questions = [] }) => {
       </AnimatePresence>
 
       {/* Floating Bottom Action Dock */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 p-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t-2 border-sky-200/90 dark:border-slate-800 shadow-2xl">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t-2 border-sky-200/90 dark:border-slate-800 shadow-2xl">
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+          <button type="button" aria-label={`Review ${selectedCount} of 10 picks`} className="sm:hidden px-3 py-2 font-bold text-xs shrink-0"
+            onClick={() => document.querySelector('.nomo-pick-tools')?.scrollIntoView({ block: 'start' })}>
+            ↑ {selectedCount} / 10
+          </button>
           <div className="text-left hidden sm:block space-y-0.5">
             <div className="text-xs font-extrabold text-slate-500 dark:text-slate-400">
               {isComplete ? '🎉 မေးခွန်း ၁၀ ခု ရွေးပြီးပါပြီ (Ready to Lock Answers)' : `မေးခွန်း ${10 - selectedCount} ခု ထပ်ရွေးပေးပါ`}

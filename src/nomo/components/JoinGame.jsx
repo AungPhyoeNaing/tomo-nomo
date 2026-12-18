@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import socket from '../socket';
 import NomoHeroSection from './HeroSection';
 import GameTicketFrame from './GameTicketFrame';
 
@@ -17,22 +16,23 @@ const JoinGame = () => {
   const [searchParams] = useSearchParams();
   const roomParam = searchParams.get('room') || '';
 
-  const [mode, setMode] = useState(roomParam ? 'join' : 'create');
-  const [username, setUsername] = useState('');
-  const [roomId, setRoomId] = useState(roomParam || generateFriendlyRoomId());
-  const [error, setError] = useState('');
+  const { state } = useLocation();
+  const [mode, setMode] = useState(state?.mode || (roomParam ? 'join' : 'create'));
+  const [username, setUsername] = useState(state?.username || '');
+  const [createdCode, setCreatedCode] = useState(generateFriendlyRoomId);
+  const [joinCode, setJoinCode] = useState(roomParam.toUpperCase());
+  const roomId = mode === 'create' ? createdCode : joinCode;
+  const [error, setError] = useState(state?.error || '');
   const navigate = useNavigate();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    if (roomParam) {
-      setRoomId(roomParam.toUpperCase());
-      setMode('join');
-    }
+    document.querySelector('.nomo-scroll-wrapper')?.scrollTo({ top: 0, behavior: 'instant' });
+    if (roomParam) setJoinCode(roomParam.toUpperCase());
   }, [roomParam]);
 
   const handleRandomize = () => {
-    setRoomId(generateFriendlyRoomId());
+    setCreatedCode(generateFriendlyRoomId());
+    setError('');
   };
 
   const handleScrollToForm = () => {
@@ -59,13 +59,13 @@ const JoinGame = () => {
       return;
     }
 
-    navigate(`/nomo/game/${cleanRoom}`, { state: { username: cleanName } });
+    navigate(`/nomo/game/${cleanRoom}`, { state: { username: cleanName, mode } });
   };
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-8">
       {/* Grand Hero Section Matching Tomo */}
-      <NomoHeroSection onScrollToForm={handleScrollToForm} />
+      {!roomParam && !state?.error && <NomoHeroSection onScrollToForm={handleScrollToForm} />}
 
       {/* Main Room Selection & Creation Form Card */}
       <motion.div 
@@ -86,10 +86,10 @@ const JoinGame = () => {
           </div>
           <div>
             <h2 className="text-xl font-extrabold text-sky-600 dark:text-sky-400 font-['Fredoka']">
-              Your next adventure starts here.
+              {mode === 'join' ? 'Join your friend’s room' : 'Start a Wi-Fi game'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-bold">
-              Room တစ်ခု ဖန်တီးပြီး သူငယ်ချင်းကို Link ပို့ကာ အပြိုင်ကစားပါ
+              {mode === 'join' ? 'Enter your name and the code on your friend’s screen.' : 'Room တစ်ခု ဖန်တီးပြီး သူငယ်ချင်းကို Link ပို့ကာ အပြိုင်ကစားပါ'}
             </p>
           </div>
         </div>
@@ -130,6 +130,7 @@ const JoinGame = () => {
         <form onSubmit={handleStartOrJoin} className="space-y-5">
           {error && (
             <motion.div 
+              role="alert"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="p-3.5 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 rounded-2xl text-xs font-bold text-center"
@@ -180,9 +181,12 @@ const JoinGame = () => {
                 required
                 type="text" 
                 value={roomId} 
-                onChange={(e) => setRoomId(e.target.value.toUpperCase())}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 readOnly={mode === 'create'}
-                placeholder="e.g. BOND-101"
+                placeholder="e.g. BOND-123456"
                 className={`w-full border-2 focus:ring-4 focus:ring-sky-100 rounded-2xl px-4 py-3 text-sm font-black tracking-widest uppercase focus:outline-none shadow-sm transition-all backdrop-blur-md ${
                   mode === 'create' 
                     ? 'bg-sky-100/60 dark:bg-slate-800/60 border-sky-300/80 dark:border-slate-600 text-sky-800 dark:text-sky-300 cursor-not-allowed'
@@ -203,7 +207,7 @@ const JoinGame = () => {
             type="submit"
             className="nomo-button-3d-primary w-full py-4 text-white font-extrabold rounded-2xl text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 cursor-pointer font-['Fredoka'] shadow-xl mt-4"
           >
-            <span>{mode === 'create' ? 'Create Room & Pick Questions ➔' : 'Join Room & Start Quiz ➔'}</span>
+            <span>{mode === 'create' ? 'Create Room' : 'Join Room'}</span>
           </motion.button>
         </form>
       </motion.div>

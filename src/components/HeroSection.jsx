@@ -6,7 +6,7 @@ import TomoStage from './TomoStage';
 
 const EXPO_OUT = [0.16, 1, 0.3, 1];
 
-function HeroSection({ jumpToPage }) {
+function HeroSection({ jumpToPage, nomoEnabled }) {
   const [mode, setMode] = useState('tomo');
   const [boops, setBoops] = useState(0);
   const isTomo = mode === 'tomo';
@@ -48,7 +48,7 @@ function HeroSection({ jumpToPage }) {
         <div className="arcade-control-deck">
           <div className="arcade-mode-picker" role="group" aria-label="Choose your adventure">
             <button type="button" aria-pressed={isTomo} onClick={() => { setMode('tomo'); setBoops(0); }} className={`arcade-mode ${isTomo ? 'mode-active' : ''}`}><span className="mode-icon"><ArcadeGlyph name="heart" /></span><span><strong>Tomo</strong><small>Discover your chemistry</small></span><span className="mode-light" /></button>
-            <button type="button" aria-pressed={!isTomo} onClick={() => { setMode('nomo'); setBoops(0); }} className={`arcade-mode nomo-mode ${!isTomo ? 'mode-active' : ''}`}><span className="mode-icon"><ArcadeGlyph name="bolt" /></span><span><strong>Nomo</strong><small>Coming soon</small></span><span className="mode-light" /></button>
+            <button type="button" aria-pressed={!isTomo} onClick={() => { setMode('nomo'); setBoops(0); }} className={`arcade-mode nomo-mode ${!isTomo ? 'mode-active' : ''}`}><span className="mode-icon"><ArcadeGlyph name="bolt" /></span><span><strong>Nomo</strong><small>{nomoEnabled ? 'Play on Wi-Fi' : 'Coming soon'}</small></span><span className="mode-light" /></button>
           </div>
           <div className="arcade-start-row">
             <AnimatePresence mode="wait" initial={false}>
@@ -59,13 +59,13 @@ function HeroSection({ jumpToPage }) {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: EXPO_OUT }}
               >
-                <strong>{isTomo ? 'Meet your connection’s main characters.' : 'The bestie challenge is coming soon.'}</strong>
-                <span>{isTomo ? '2 names + 2 birthdays → your duo’s story' : 'We’re getting your next adventure ready.'}</span>
+                <strong>{isTomo ? 'Meet your connection’s main characters.' : nomoEnabled ? 'Take the bestie challenge.' : 'The bestie challenge is coming soon.'}</strong>
+                <span>{isTomo ? '2 names + 2 birthdays → your duo’s story' : nomoEnabled ? 'Two players on the same Wi-Fi' : 'We’re getting your next adventure ready.'}</span>
               </motion.p>
             </AnimatePresence>
             {isTomo
               ? <button type="button" onClick={() => jumpToPage('page-inputs')} className="tomo-primary arcade-play"><span aria-hidden="true">▶</span> Let’s play</button>
-              : <Link to="/nomo" className="tomo-primary arcade-play">Coming soon</Link>}
+              : <Link to="/nomo" className="tomo-primary arcade-play">{nomoEnabled ? 'Play Nomo' : 'Coming soon'}</Link>}
           </div>
         </div>
       </motion.div>

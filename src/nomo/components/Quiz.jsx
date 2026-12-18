@@ -1,57 +1,44 @@
 import React, { useState, useEffect, useRef } from 'react';
-import socket from '../socket';
+import useRoundDraft from '../useRoundDraft';
 import { motion, AnimatePresence } from 'framer-motion';
 import GameTicketFrame from './GameTicketFrame';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-const Quiz = ({ roomId, data }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState([]);
+const Quiz = ({ roomId, data, ready }) => {
+  const { entries, pending, update, slow } = useRoundDraft(roomId, data, 'playing', ready);
+  const [currentIndex, setCurrentIndex] = useState(entries.length);
   const [selectedOption, setSelectedOption] = useState(null);
-  const [completed, setCompleted] = useState(false);
   const advanceTimer = useRef(null);
-
-  const { opponentName = 'your friend', questionsToAnswer = [] } = data || {};
-
-  const safeQuestions = Array.isArray(questionsToAnswer) ? questionsToAnswer : [];
-  const totalQuestions = safeQuestions.length || 10;
-  const currentQ = safeQuestions[currentIndex];
+  const { opponentName, questionsToAnswer } = data;
+  const totalQuestions = questionsToAnswer.length;
+  const currentQ = questionsToAnswer[currentIndex];
 
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
   useEffect(() => {
-    const submit = () => {
-      if (completed && socket.connected) socket.emit('submit_answers', { roomId, answers });
-    };
-    submit();
-    socket.on('room_session', submit);
-    return () => socket.off('room_session', submit);
-  }, [completed, roomId, answers]);
+    const quiz = document.querySelector('[data-arcade-panel="quiz"]');
+    quiz?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [currentIndex]);
 
-  const handleSelectOption = (option) => {
-    if (selectedOption !== null || !currentQ || completed || !socket.connected) return;
+  const handleSelectOption = option => {
+    if (selectedOption !== null || !currentQ || pending || currentIndex !== entries.length) return;
     setSelectedOption(option);
-
-    const newAnswers = [...answers, { questionId: currentQ.id, selectedOption: option }];
-    setAnswers(newAnswers);
-
+    const answers = [...entries, { questionId: currentQ.id, selectedOption: option }];
+    update(answers, answers.length === totalQuestions);
     advanceTimer.current = setTimeout(() => {
       setSelectedOption(null);
-      if (currentIndex < totalQuestions - 1) {
-        setCurrentIndex(currentIndex + 1);
-      } else {
-        setCompleted(true);
-      }
-    }, 280);
+      setCurrentIndex(answers.length);
+    }, 200);
   };
 
-  if (completed) {
+  if (pending) {
     return (
       <div className="nomo-card rounded-[32px] p-8 text-center space-y-4 max-w-md mx-auto">
-        <p role="status">Your answers are ready. Waiting for the server to confirm…</p>
-        <button type="button" className="nomo-button-3d-primary px-5 py-3 rounded-2xl" onClick={() => {
-          if (socket.connected) socket.emit('submit_answers', { roomId, answers });
-        }}>Retry submission</button>
+        <p role="status">{ready ? 'Sending your answers…' : 'Your answers will send when you reconnect.'}</p>
+        {slow && (
+          <button type="button" className="nomo-button-3d-primary px-5 py-3 rounded-2xl"
+            onClick={() => update([...entries], true)}>Retry submission</button>
+        )}
       </div>
     );
   }
@@ -68,7 +55,7 @@ const Quiz = ({ roomId, data }) => {
   const options = Array.isArray(currentQ.options) ? currentQ.options : [];
 
   return (
-    <div data-arcade-panel="quiz" className="w-full max-w-xl mx-auto space-y-6">
+    <div data-arcade-panel="quiz" className="scroll-mt-20 w-full max-w-xl mx-auto space-y-6">
       {/* Top Opponent Header */}
       <div className="flex flex-col items-center gap-2.5 text-center">
         <motion.div 
@@ -115,8 +102,8 @@ const Quiz = ({ roomId, data }) => {
           key={currentIndex}
           initial={{ opacity: 0, scale: 0.96, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: -15 }}
-          transition={{ duration: 0.25, ease: "easeOut" }}
+          exit={{ opacity: 0, scale: 0.96, y: -15, pointerEvents: "none" }}
+          transition={{ duration: 0.13, ease: "easeOut" }}
           className="nomo-card nomo-ticket p-6 sm:p-8 relative text-left space-y-6"
         >
           <GameTicketFrame />

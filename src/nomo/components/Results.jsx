@@ -126,11 +126,15 @@ const Results = ({ players, selections, myUsername }) => {
 
   const chemData = getChemistryData();
 
-  const handleCopySummary = () => {
+  const handleCopySummary = async () => {
     const summaryText = `Nomo Friendship Chemistry Match\n${p1.username} (${p1.score}/10) vs ${p2.username} (${p2.score}/10)\nSync Rate: ${resonanceScore}%\n${chemData.title}\n"${chemData.roast}"`;
-    navigator.clipboard.writeText(summaryText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt('Select and copy your match summary', summaryText);
+    }
   };
 
   const circumference = 283;
@@ -372,8 +376,8 @@ const Results = ({ players, selections, myUsername }) => {
 
       {/* Link to Tomo Destiny Matcher */}
       <div className="pt-2">
-        <Link 
-          to="/" 
+        <Link reloadDocument
+          to="/"
           className="inline-flex items-center gap-2 text-xs font-extrabold text-sky-600 dark:text-sky-400 hover:underline"
         >
           <span>Try Tomo Destiny Matcher ➔</span>

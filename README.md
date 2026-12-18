@@ -97,9 +97,11 @@ After installing both sets of dependencies, start the local game from the projec
 npm run dev:nomo
 ```
 
-Connect both phones to the laptop’s Wi-Fi network. Open the **Network** URL printed by Vite and append `/nomo`, for example `http://192.168.1.10:5180/nomo`. Choose **Create Room** on one phone and **Join Room** on the other, using the same room code. Keep the laptop terminal running while playing and press Ctrl+C to stop serving the game. If the phones cannot open the page, allow TCP port `5180` through the laptop firewall for the trusted private network.
+1. Connect both phones and the laptop to the same trusted Wi-Fi network. On the first phone, open the **Nomo on Wi-Fi** URL printed in the terminal, such as `http://192.168.1.10:5180/nomo`. To play on the laptop, open `http://localhost:5180/nomo`.
+2. Enter a name and choose **Create Room**. The second player can scan the QR code or open the same network URL and choose **Join Room**. If the laptop has several network adapters, select its Wi-Fi address in the lobby before scanning.
+3. Pick ten questions and your true answers. **Quick pick 10** takes you through random questions one at a time. Skip any you dislike. Once both players lock in their picks, guess each other’s answers.
 
-The game and Socket.IO share port `5180`. Nomo questions and game state are local. Gameplay needs no internet connection or Gemini key after installation.
+Keep the terminal running during play. Press Ctrl+C to stop. If a phone cannot reach the laptop, check that the Wi-Fi allows devices to communicate and the private-network firewall permits TCP port `5180`. Nomo and Socket.IO share this port. Direct Nomo links load fonts and game assets locally. Gameplay needs no internet connection or Gemini key after installation.
 
 ### Production serving
 
@@ -155,7 +157,7 @@ The local demo/procedural reading does not require Gemini or Internet access. Go
 
 Built-in readings combine eight curated everyday story topics with separate Friends/Couple situations and Sweet/Playful/Mystic narration. The pair's chart symbols select a stable mix of topics; Moon elements, life-path numbers, Mahabote weekdays, Chinese animals and five-element symbols supply conversation prompts. Three game-score bands change the shared story and closing advice. Matching symbols receive alternate profile passages to avoid repeating the same sentences. The same normalized inputs produce the same reading, entirely locally. These are fictional story cues for reflection and entertainment.
 
-Nomo reconnects using a private player token held in the tab's session storage. A refresh or Wi-Fi interruption can resume the same player within two minutes. Submitted selections and completed quizzes restore their waiting screens; an unfinished quiz can be restarted after a full page refresh. If browser storage is disabled, reconnection works in the current page but a full refresh loses the token. Player tokens and answers are excluded from room broadcasts; answers are revealed after both players finish. Explicitly leaving resets the match for the remaining player.
+Nomo keeps a private player token and unfinished picks or guesses in the current tab’s session storage. Return to the same tab within two minutes after losing Wi-Fi. You can keep answering during a brief outage. Once the server confirms the same round is still active, pending submissions retry automatically. Refreshing restores your progress or waiting screen. If browser storage is disabled, recovery works only while the page stays open. Answers stay private until both players finish. Leaving the room resets the match for the remaining player.
 
 If Nomo is reopened for static hosting such as Vercel, its backend will need a host that supports a persistent Node process and Socket.IO. `VITE_NOMO_SERVER_URL` configures a separate backend origin for the Nomo client, and `CLIENT_ORIGIN` configures the standalone server's allowed frontend origins.
 

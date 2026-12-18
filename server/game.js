@@ -32,6 +32,7 @@ function attachGame(io) {
   const quiz = (room, player) => {
     const opponent = room.players.find(other => other !== player);
     return {
+      roundId: room.roundId,
       opponentName: opponent.username,
       questionsToAnswer: room.playerSelections[opponent.username].map(({ id, text, options }) => ({ id, text, options }))
     };
@@ -68,7 +69,7 @@ function attachGame(io) {
   const syncPlayer = (socket, room, player) => {
     if (room.gameState === 'selecting') {
       if (room.playerSelections[player.username]) socket.emit('waiting_for_opponent');
-      else socket.emit('game_start_selection', { questions: room.questionsPool });
+      else socket.emit('game_start_selection', { roundId: room.roundId, questions: room.questionsPool });
     } else if (room.gameState === 'playing') {
       if (player.finished) socket.emit('waiting_results');
       else socket.emit('start_quiz', quiz(room, player));
@@ -90,6 +91,9 @@ function attachGame(io) {
       const room = rooms.get(roomId);
       const player = room?.players.find(other => other.id === socket.id);
       if (!player || socket.data.roomId !== roomId) { fail('Please rejoin this room.'); return null; }
+      if (payload.roundId !== undefined && payload.roundId !== room.roundId) {
+        fail('The players changed. Please start this round again.'); return null;
+      }
       return { roomId, room, player };
     };
 
@@ -102,6 +106,15 @@ function attachGame(io) {
         return;
       }
       let room = rooms.get(roomId);
+      if (payload.mode === 'create' && room) {
+        socket.emit('error', 'Room code already taken. Generate a new code.'); return;
+      }
+      if (payload.mode === 'join' && !room) {
+        socket.emit('error', 'Room not found. Check the code and ask your friend to keep the room open.'); return;
+      }
+      if (payload.mode === 'resume' && !room?.players.some(p => p.username === username && p.resumeToken === payload.resumeToken)) {
+        socket.emit('error', 'Your place has expired. Join again or create a new room.'); return;
+      }
       if (!room) {
         if (rooms.size >= 1000) { socket.emit('error', 'Server is busy. Please try again later.'); return; }
         room = { players: [], gameState: 'waiting', questionsPool: pickQuestions(), playerSelections: Object.create(null), lastActivity: Date.now() };
@@ -146,9 +159,12 @@ function attachGame(io) {
       socket.join(roomId);
       socket.emit('room_session', { roomId, username, resumeToken: player.resumeToken });
       const starting = room.players.length === 2 && room.gameState === 'waiting';
-      if (starting) room.gameState = 'selecting';
+      if (starting) {
+        room.roundId = randomBytes(12).toString('hex');
+        room.gameState = 'selecting';
+      }
       broadcastRoom(roomId, room);
-      if (starting) io.to(roomId).emit('game_start_selection', { questions: room.questionsPool });
+      if (starting) io.to(roomId).emit('game_start_selection', { roundId: room.roundId, questions: room.questionsPool });
       else syncPlayer(socket, room, player);
     });
 

@@ -82,11 +82,12 @@ function NomoApp() {
             <span className="hidden md:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
 
-          <Link 
-            to="/" 
+          <Link reloadDocument
+            to="/"
             className="px-3.5 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-sky-200 dark:border-slate-600 text-sky-600 dark:text-sky-300 text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
           >
-            <span>Back to arcade</span>
+            <span className="hidden sm:inline">Back to arcade</span>
+            <span className="sm:hidden">Arcade</span>
             <span className="text-[10px] text-sky-400">↗</span>
           </Link>
         </div>

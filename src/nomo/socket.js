@@ -11,7 +11,13 @@ const URL = isLan ? undefined : import.meta.env.VITE_NOMO_SERVER_URL || (isProdu
 
 const socket = io(URL, { 
     autoConnect: false,
-    transports: ['polling', 'websocket']
+    ...(isLan ? {
+      transports: ['websocket', 'polling'],
+      tryAllTransports: true,
+      timeout: 5000,
+      reconnectionDelay: 400,
+      reconnectionDelayMax: 2500
+    } : {})
 });
 
 export default socket;
